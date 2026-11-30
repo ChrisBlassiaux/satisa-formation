@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ROUTES } from "@/lib/routes";
+import { contactUrl } from "@/lib/contact";
 import OfferAccordion from "@/components/OfferAccordion";
 import OfferRowChevron from "@/components/OfferRowChevron";
 import PaymentOptions from "@/components/PaymentOptions";
@@ -199,7 +200,7 @@ export default function CertificationRsPage() {
               </button>
               <div className="offer-row__body" id="offer-body-1" hidden>
                 <DiagnosticFaisabilite />
-                <Link href={ROUTES.contact} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
+                <Link href={contactUrl("rs", 1)} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
               </div>
             </div>
 
@@ -235,7 +236,7 @@ export default function CertificationRsPage() {
                       { icon: "calendar", label: "Paiement échelonné", price: "2 400 €", detail: "à la signature + 400 €/mois pendant 4 mois" },
                     ]}
                   />
-                  <Link href={ROUTES.contact} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
+                  <Link href={contactUrl("rs", 2)} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
                 </div>
               </div>
 
@@ -272,7 +273,7 @@ export default function CertificationRsPage() {
                       { icon: "calendar", label: "Paiement échelonné", price: "3 200 €", detail: "à la signature + 800 €/mois pendant 6 mois" },
                     ]}
                   />
-                  <Link href={ROUTES.contact} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
+                  <Link href={contactUrl("rs", 3)} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
                 </div>
               </div>
             </div>
@@ -298,7 +299,7 @@ export default function CertificationRsPage() {
                   <li>100 % distanciel</li>
                   <li>Différents rythmes possibles</li>
                 </ul>
-                <Link href={ROUTES.contact} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
+                <Link href={contactUrl("rs", 4)} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
               </div>
             </div>
 
@@ -324,7 +325,7 @@ export default function CertificationRsPage() {
                   <li>Service Q/R, réponse sous 48h</li>
                   <li>Audit de conformité annuel</li>
                 </ul>
-                <Link href={ROUTES.contact} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
+                <Link href={contactUrl("rs", 5)} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
               </div>
             </div>
           </OfferAccordion>

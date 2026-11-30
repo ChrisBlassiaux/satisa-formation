@@ -54,3 +54,15 @@ export function hasFormulas(projectType: string): boolean {
 export function formulaLabel(projectType: string, value: string): string | undefined {
   return FORMULA_OPTIONS[projectType]?.find((option) => option.value === value)?.label;
 }
+
+/**
+ * Adresse du formulaire de contact avec le type de projet et la formule déjà choisis
+ * (ex. /rendez-vous?projet=rncp&formule=02). Le numéro de formule est celui de l'offre sur le site.
+ */
+export function contactUrl(projectType: string, formulaNumber?: number): string {
+  const params = new URLSearchParams({ projet: projectType });
+  const formula = formulaNumber === undefined ? "" : String(formulaNumber).padStart(2, "0");
+  // Une offre sans entrée dans la liste (ex. la maintenance) ne préremplit que le type de projet.
+  if (formulaLabel(projectType, formula)) params.set("formule", formula);
+  return `/rendez-vous?${params.toString()}`;
+}

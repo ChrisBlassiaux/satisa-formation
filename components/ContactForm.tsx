@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore, type FormEvent } from "react";
-import { FORMULA_OPTIONS, IDEA_BOX_TYPE, PROJECT_TYPES, hasFormulas } from "@/lib/contact";
+import { FORMULA_OPTIONS, IDEA_BOX_TYPE, PROJECT_TYPES, formulaLabel, hasFormulas } from "@/lib/contact";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -22,10 +22,18 @@ function typeFromUrl(): string {
   return PROJECT_TYPES.some((type) => type.value === requested) ? requested : "";
 }
 
+// Formule demandée par l'adresse (ex. /rendez-vous?projet=rncp&formule=02, depuis le bouton d'une offre).
+// Ignorée si elle n'existe pas pour le type de projet de l'adresse.
+function formulaFromUrl(): string {
+  const requested = new URLSearchParams(window.location.search).get("formule") ?? "";
+  return formulaLabel(typeFromUrl(), requested) ? requested : "";
+}
+
 export default function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const urlProjectType = useSyncExternalStore(subscribeToLocation, typeFromUrl, () => "");
+  const urlFormula = useSyncExternalStore(subscribeToLocation, formulaFromUrl, () => "");
   const [chosenProjectType, setChosenProjectType] = useState<string | null>(null);
   const projectType = chosenProjectType ?? urlProjectType;
   const isIdeaBox = projectType === IDEA_BOX_TYPE;
@@ -112,7 +120,13 @@ export default function ContactForm() {
       {hasFormulas(projectType) || !projectType ? (
         <div className="form-field">
           <label htmlFor="request">La formule souhaitée</label>
-          <select id="request" name="demande" key={projectType} defaultValue="" disabled={!projectType}>
+          <select
+            id="request"
+            name="demande"
+            key={projectType}
+            defaultValue={projectType === urlProjectType ? urlFormula : ""}
+            disabled={!projectType}
+          >
             <option value="">{projectType ? "Choisir une formule" : "Choisissez d'abord un type de projet"}</option>
             {(FORMULA_OPTIONS[projectType] ?? []).map((option) => (
               <option key={option.value} value={option.value}>

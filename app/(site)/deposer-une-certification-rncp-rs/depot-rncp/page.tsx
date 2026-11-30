@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ROUTES } from "@/lib/routes";
+import { contactUrl } from "@/lib/contact";
 import OfferAccordion from "@/components/OfferAccordion";
 import OfferRowChevron from "@/components/OfferRowChevron";
 import PaymentOptions from "@/components/PaymentOptions";
@@ -199,7 +200,7 @@ export default function CertificationRncpPage() {
               </button>
               <div className="offer-row__body" id="offer-body-1" hidden>
                 <DiagnosticFaisabilite />
-                <Link href={ROUTES.contact} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
+                <Link href={contactUrl("rncp", 1)} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
               </div>
             </div>
 
@@ -235,7 +236,7 @@ export default function CertificationRncpPage() {
                       { icon: "calendar", label: "Paiement échelonné", price: "3 000 €", detail: "à la signature + 500 €/mois pendant 4 mois" },
                     ]}
                   />
-                  <Link href={ROUTES.contact} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
+                  <Link href={contactUrl("rncp", 2)} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
                 </div>
               </div>
 
@@ -272,7 +273,7 @@ export default function CertificationRncpPage() {
                       { icon: "calendar", label: "Paiement échelonné", price: "4 000 €", detail: "à la signature + 1 000 €/mois pendant 6 mois" },
                     ]}
                   />
-                  <Link href={ROUTES.contact} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
+                  <Link href={contactUrl("rncp", 3)} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
                 </div>
               </div>
             </div>
@@ -298,7 +299,7 @@ export default function CertificationRncpPage() {
                   <li>100 % distanciel</li>
                   <li>Différents rythmes possibles</li>
                 </ul>
-                <Link href={ROUTES.contact} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
+                <Link href={contactUrl("rncp", 4)} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
               </div>
             </div>
 
@@ -324,7 +325,7 @@ export default function CertificationRncpPage() {
                   <li>Service Q/R, réponse sous 48h</li>
                   <li>Audit de conformité annuel</li>
                 </ul>
-                <Link href={ROUTES.contact} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
+                <Link href={contactUrl("rncp", 5)} className="btn btn--primary btn--block">Prendre un rendez-vous</Link>
               </div>
             </div>
           </OfferAccordion>

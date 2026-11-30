@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ROUTES } from "@/lib/routes";
+import { contactUrl } from "@/lib/contact";
 import {
   DIGITALISATION_CORE,
   DIGITALISATION_EXTRAS,
@@ -299,7 +300,7 @@ export default function DigitalisationPage() {
                     ))}
                   </ul>
                   <Link
-                    href={ROUTES.contact}
+                    href={contactUrl("digitalisation", plan.index)}
                     className={`btn ${featured ? "btn--primary" : "btn--dark"} btn--block dg-plan__cta`}
                   >
                     Prendre un rendez-vous

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ROUTES } from "@/lib/routes";
+import { contactUrl } from "@/lib/contact";
 import type { Formula } from "@/lib/formations";
 
 type Props = {
@@ -30,7 +30,7 @@ export default function FormulaCard({ formula, featured = false, badge }: Props)
         ))}
       </ul>
       {formula.noteAfter && <p className="pricing-card__note formula-card__note">{formula.noteAfter}</p>}
-      <Link href={ROUTES.contact} className={`btn ${featured ? "btn--dark" : "btn--primary"} btn--block formula-card__cta`}>
+      <Link href={contactUrl("conception", formula.index)} className={`btn ${featured ? "btn--dark" : "btn--primary"} btn--block formula-card__cta`}>
         {formula.cta}
       </Link>
     </article>
