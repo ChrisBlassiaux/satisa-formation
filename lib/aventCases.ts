@@ -4,7 +4,7 @@ import { ROUTES } from "@/lib/routes";
 
 // Contenu des cases et règle d'ouverture, côté serveur uniquement : le navigateur ne reçoit que les cases ouvertes
 // (« server-only » fait échouer la compilation si un composant client importe ce fichier).
-// Contenu repris du tableau de la page Notion « Le calendrier » (version du 26/11/2026). Ce tableau peut évoluer :
+// Contenu repris du tableau de la page Notion « Le calendrier » (lot 1 repris de la version du 30/11/2026). Ce tableau peut évoluer :
 // le reprendre dans sa dernière version avant chaque mise en production. `href: null` = ressource pas encore validée.
 // Pour un fichier : le déposer dans content/avent/ et indiquer son nom avec `fichier`. Jamais dans public/, où il
 // serait accessible à tous avant son jour.
@@ -20,10 +20,10 @@ const SIMULATION_POSSIBLE = process.env.NODE_ENV === "development" || process.en
 const article = (slug: string) => `${ROUTES.blog}/${slug}`;
 
 const CASES_AVENT: CaseSource[] = [
-  { jour: 1, type: "guide", titre: "Pourquoi créer une certification ?", texte: "Les bonnes et les mauvaises raisons, et 3 questions pour tester votre projet.", cta: { label: "Télécharger le guide", href: null } },
-  { jour: 2, type: "outil", titre: "Test « RS ou RNCP ? »", texte: "En 2 minutes, voyez vers quel répertoire orienter votre certification.", cta: { label: "Faire le test", href: ROUTES.certificationRsOuRncp } },
-  { jour: 3, type: "infographie", titre: "Les étapes d'un dépôt", texte: "Le parcours d'un dépôt, résumé en une page.", cta: { label: "Télécharger l'infographie", href: null } },
-  { jour: 4, type: "infographie", titre: "Vrai ou faux : 6 idées reçues sur le dépôt", texte: "Six idées reçues sur le dépôt, passées au crible.", cta: { label: "Télécharger l'infographie", href: null } },
+  { jour: 1, type: "guide", titre: "Clarifier pourquoi vous voulez certifier", texte: "Les bonnes et les mauvaises raisons de certifier, pour vérifier que votre projet repose sur des bases solides.", fichier: "01-pourquoi-certifier.pdf", cta: { label: "Télécharger le guide", href: null } },
+  { jour: 2, type: "modele", titre: "Définir la stratégie commerciale de votre certification", texte: "Une grille d'une page à remplir : publics acheteurs, financements mobilisables, entreprises partenaires, canaux d'acquisition et volume de sessions visé.", fichier: "02-strategie-commerciale.docx", cta: { label: "Télécharger la grille", href: null } },
+  { jour: 3, type: "outil", titre: "Choisir entre RS et RNCP", texte: "En 2 minutes, voyez vers quel répertoire orienter votre certification.", cta: { label: "Faire le test", href: ROUTES.certificationRsOuRncp } },
+  { jour: 4, type: "infographie", titre: "Visualiser les étapes d'un dépôt", texte: "Le parcours d'un dépôt, résumé en une page.", fichier: "04-etapes-du-depot.pdf", cta: { label: "Télécharger l'infographie", href: null } },
   { jour: 5, type: "citation", titre: "La citation du week-end", texte: "« Choisir entre RNCP et RS, ce n'est pas une question de prestige. C'est une question de ce que vos apprenants savent faire à la sortie. » Chris", cta: { label: "Lire l'article", href: article("rncp-ou-rs-guide-complet") } },
   { jour: 6, type: "citation", titre: "La citation du week-end", texte: "« Porter une certification, c'est s'engager sur un métier, pas seulement sur une formation. » Chris", cta: { label: "Lire l'article", href: article("organisme-certificateur-ou-organisme-habilite-qui-peut-delivrer-une-certification-rncp-ou-rs") } },
   { jour: 7, type: "modele", titre: "Trame d'analyse d'opportunité", texte: "Un document à remplir pour analyser l'opportunité de votre projet.", cta: { label: "Télécharger le modèle", href: null } },
