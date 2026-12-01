@@ -302,6 +302,14 @@ $dt-side-by-side: 900px;
   }
 }
 
+.dt-calendar__estimate {
+  margin: 0;
+  padding-block: $spacing-sm;
+  border-top: 1px solid rgba($color-white, 0.16);
+  font-size: $fs-small;
+  color: rgba($color-white, 0.8);
+}
+
 .dt-actions {
   display: flex;
   flex-wrap: wrap;
@@ -626,9 +634,6 @@ $dt-side-by-side: 900px;
 }
 
 .dt-step__date {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   margin-top: 0.35rem;
   font-size: $fs-small;
   font-weight: 600;
@@ -985,6 +990,12 @@ $dt-side-by-side: 900px;
     }
   }
 
+  .dt-print .dt-sheet__estimate {
+    margin-top: 2mm;
+    font-size: 8.5pt;
+    color: $color-muted;
+  }
+
   .dt-print .dt-sheet__steps {
     display: flex;
     flex: 1;
@@ -1032,17 +1043,6 @@ $dt-side-by-side: 900px;
     flex-direction: column;
     gap: 2mm;
     text-align: right;
-
-    div {
-      display: flex;
-      flex-direction: column;
-    }
-
-    span {
-      font-size: 9pt;
-      font-weight: 600;
-      color: $color-muted;
-    }
 
     strong {
       font-size: 12.5pt;

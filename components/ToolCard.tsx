@@ -47,7 +47,7 @@ export const TOOLS: Tool[] = [
     short: "Combien de temps pour enregistrer votre certification ? Calculez votre calendrier.",
     meta: "Gratuit · 1 minute",
     href: ROUTES.certificationDelay,
-    image: "/images/simulateur/apercu-calendrier-depot-v1.webp",
+    image: "/images/simulateur/apercu-calendrier-depot-v2.webp",
     imageAlt: "Aperçu du calendrier de dépôt : les dates estimées de l'instructeur, de la commission et de la décision",
     tone: "mint",
   },

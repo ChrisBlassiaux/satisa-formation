@@ -4,7 +4,7 @@
 import type { FaqItem } from "@/lib/formations";
 import { ROUTES } from "@/lib/routes";
 import { DELAYS, EXTERNAL_LINKS, LAST_UPDATE, VADEMECUM_VERSION } from "./config.ts";
-import { between, formatFullDate, formatMonthYear, markDate, until } from "./dates.ts";
+import { formatFullDate, formatMonthYear, fromTo, markDate, unmarkDates } from "./dates.ts";
 import type { Duration, Registry, Timeline } from "./timeline.ts";
 
 export const TOOL_NAME = "Calendrier de votre dépôt";
@@ -16,7 +16,20 @@ export function contactPath(registry: Registry): string {
   return `${ROUTES.contact}?projet=${registry}&origine=${CONTACT_ORIGIN}`;
 }
 
-const offset = (min: number, max: number) => `J + ${min} à ${max} mois`;
+// Generic wordings, used while there is no deposit date.
+const offset = (months: number) => `J + ${months} mois`;
+const INSTRUCTION_OFFSET = `J + ${DELAYS.instruction.start} à ${DELAYS.instruction.end} mois`;
+
+export const ESTIMATE_NOTE = `Dates estimées sur la base de ${DELAYS.decision} mois, à titre indicatif : le délai peut aller jusqu'à ${DELAYS.maxDecision} mois.`;
+
+/** The month of an estimated date, or its generic wording. */
+function month(date: Date | undefined, months: number): string {
+  return date ? markDate(formatMonthYear(date)) : offset(months);
+}
+
+function instructionPeriod(timeline: Timeline | null): string {
+  return timeline ? markDate(fromTo(timeline.instruction.start, timeline.instruction.end)) : INSTRUCTION_OFFSET;
+}
 
 // ---------- Phase 1 : preparation, no dates ----------
 export const PHASE_ONE_NOTE = {
@@ -64,8 +77,8 @@ export function depositLabel(timeline: Timeline | null): string {
 export type DecisionStep = {
   number: number;
   title: string;
-  /** Dates shown on the timeline, with a label when a step has more than one. */
-  dates: { label?: string; value: string }[];
+  /** Date shown on the timeline. */
+  date: string;
   details: { label: string; text: string }[];
   link?: TimelineLink;
   /** One-line description for the printed version. */
@@ -77,14 +90,13 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
     registry === "rncp"
       ? "sur sa durée (5 ans maximum), l'intitulé et le niveau"
       : "sur sa durée (5 ans maximum) et l'intitulé";
-  const { completeness, instructorAssigned, reviewEnd, committee, decision } = DELAYS;
   const sessions = timeline?.committeeSessions ?? [];
 
   return [
     {
       number: 1,
       title: "Déposer le dossier",
-      dates: [{ value: timeline ? markDate(formatFullDate(timeline.deposit)) : "Jour J" }],
+      date: timeline ? markDate(formatFullDate(timeline.deposit)) : "Jour J",
       details: [
         { label: "Ce qui se passe", text: "Vous déposez le dossier sur la téléprocédure de France Compétences." },
         {
@@ -97,7 +109,7 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
     {
       number: 2,
       title: "Complétude administrative",
-      dates: [{ value: timeline ? markDate(until(timeline.completenessBy)) : `d'ici J + ${completeness.max} mois` }],
+      date: month(timeline?.completeness, DELAYS.completeness),
       details: [
         {
           label: "Ce qui se passe",
@@ -113,18 +125,7 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
     {
       number: 3,
       title: "Instruction",
-      dates: [
-        {
-          label: "Instructeur nommé",
-          value: timeline
-            ? markDate(between(timeline.instructor.start, timeline.instructor.end))
-            : offset(instructorAssigned.min, instructorAssigned.max),
-        },
-        {
-          label: "Fin d'instruction (environ)",
-          value: timeline ? markDate(formatMonthYear(timeline.review.end)) : `J + ${reviewEnd.max} mois`,
-        },
-      ],
+      date: instructionPeriod(timeline),
       details: [
         {
           label: "Ce qui se passe",
@@ -145,9 +146,7 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
     {
       number: 4,
       title: "Commission",
-      dates: [
-        { value: timeline ? markDate(between(timeline.committee.start, timeline.committee.end)) : offset(committee.min, committee.max) },
-      ],
+      date: month(timeline?.committee, DELAYS.committee),
       details: [
         {
           label: "Ce qui se passe",
@@ -158,7 +157,7 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
           text: "L'instructeur propose un avis favorable, défavorable ou réservé, mais les membres de la commission peuvent demander un débat sur n'importe quel dossier et voter différemment.",
         },
         ...(sessions.length > 0
-          ? [{ label: "Séances prévues dans cette fenêtre", text: sessions.map(formatFullDate).join(", ") }]
+          ? [{ label: "Séances prévues ce mois-là", text: sessions.map(formatFullDate).join(", ") }]
           : []),
       ],
       link: { label: "Calendrier des commissions", href: EXTERNAL_LINKS.committeeCalendar, external: true },
@@ -167,9 +166,7 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
     {
       number: 5,
       title: "Décision du directeur général",
-      dates: [
-        { value: timeline ? markDate(between(timeline.decision.start, timeline.decision.end)) : offset(decision.min, decision.max) },
-      ],
+      date: month(timeline?.decision, DELAYS.decision),
       details: [
         {
           label: "Ce qui se passe",
@@ -182,23 +179,12 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
   ];
 }
 
+/** The three dates of the top of the page. */
 export function keyDates(timeline: Timeline | null): { label: string; value: string }[] {
-  const { instructorAssigned, committee, decision } = DELAYS;
   return [
-    {
-      label: "Instructeur nommé",
-      value: timeline
-        ? between(timeline.instructor.start, timeline.instructor.end)
-        : offset(instructorAssigned.min, instructorAssigned.max),
-    },
-    {
-      label: "Passage en commission",
-      value: timeline ? between(timeline.committee.start, timeline.committee.end) : offset(committee.min, committee.max),
-    },
-    {
-      label: "Décision attendue",
-      value: timeline ? between(timeline.decision.start, timeline.decision.end) : offset(decision.min, decision.max),
-    },
+    { label: "Instruction", value: unmarkDates(instructionPeriod(timeline)) },
+    { label: "Commission", value: unmarkDates(month(timeline?.committee, DELAYS.committee)) },
+    { label: "Décision finale", value: unmarkDates(month(timeline?.decision, DELAYS.decision)) },
   ];
 }
 
@@ -216,18 +202,17 @@ export type Outcome = {
 
 export function outcomes(timeline: Timeline | null, duration: Duration): Outcome[] {
   const { nextCommittee, edofAnswer, renewalLeadTime } = DELAYS;
+  const monthOf = (date: Date) => markDate(formatMonthYear(date));
   const edof = timeline
-    ? `réponse en ${edofAnswer} mois en moyenne (${markDate(between(timeline.edofAnswer.start, timeline.edofAnswer.end))})`
+    ? `réponse en ${edofAnswer} mois en moyenne (vers ${monthOf(timeline.edofAnswer)})`
     : `réponse en ${edofAnswer} mois en moyenne`;
   const registrationEnd = timeline
-    ? markDate(between(timeline.registrationEnd.start, timeline.registrationEnd.end))
+    ? `en ${monthOf(timeline.registrationEnd)}`
     : `${duration} ans après la décision`;
   const renewal = timeline
-    ? `Conseil : commencez à préparer le dossier dès ${markDate(formatMonthYear(timeline.renewalStart))}.`
+    ? `Conseil : commencez à préparer le dossier dès ${monthOf(timeline.renewalStart)}.`
     : `Conseil : commencez à préparer le dossier ${renewalLeadTime} mois avant.`;
-  const next = timeline
-    ? markDate(between(timeline.nextCommittee.start, timeline.nextCommittee.end))
-    : `${nextCommittee.min} à ${nextCommittee.max} mois après la décision`;
+  const next = timeline ? `en ${monthOf(timeline.nextCommittee)}` : `${nextCommittee} mois après la décision`;
 
   return [
     {
@@ -324,7 +309,7 @@ export const DISCLAIMER = `Dates indicatives, calculées à partir des délais m
 export const FAQ: FaqItem[] = [
   {
     question: "Combien de temps faut-il pour enregistrer une certification RNCP ?",
-    answer: `Comptez en moyenne ${DELAYS.decision.min} à ${DELAYS.decision.max} mois entre le dépôt du dossier et la décision de France Compétences, auxquels s'ajoute la phase de préparation avant le dépôt, très variable selon votre existant.`,
+    answer: `Comptez en moyenne ${DELAYS.decision} à ${DELAYS.maxDecision} mois entre le dépôt du dossier et la décision de France Compétences, auxquels s'ajoute la phase de préparation avant le dépôt, très variable selon votre existant.`,
   },
   {
     question: "Peut-on accélérer l'instruction d'un dossier ?",

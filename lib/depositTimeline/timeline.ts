@@ -7,15 +7,14 @@ export type Period = { start: Date; end: Date };
 
 export type Timeline = {
   deposit: Date;
-  completenessBy: Date;
-  instructor: Period;
-  review: Period;
-  committee: Period;
+  completeness: Date;
+  instruction: Period;
+  committee: Date;
   committeeSessions: Date[];
-  decision: Period;
-  nextCommittee: Period;
-  edofAnswer: Period;
-  registrationEnd: Period;
+  decision: Date;
+  nextCommittee: Date;
+  edofAnswer: Date;
+  registrationEnd: Date;
   renewalStart: Date;
 };
 
@@ -35,23 +34,21 @@ export function sessionsWithin(period: Period, sessions: string[]): Date[] {
 export function computeTimeline(deposit: Date, duration: Duration, sessions = COMMITTEE_SESSIONS): Timeline {
   // Months are always added to the deposit date, so that end-of-month clamping never accumulates.
   const after = (months: number) => addMonths(deposit, months);
-  const period = (min: number, max: number): Period => ({ start: after(min), end: after(max) });
 
-  const { decision, nextCommittee, edofAnswer, renewalLeadTime } = DELAYS;
-  const committee = period(DELAYS.committee.min, DELAYS.committee.max);
+  const { completeness, instruction, decision, nextCommittee, edofAnswer, renewalLeadTime } = DELAYS;
+  const committee = after(DELAYS.committee);
   const years = duration * 12;
 
   return {
     deposit,
-    completenessBy: after(DELAYS.completeness.max),
-    instructor: period(DELAYS.instructorAssigned.min, DELAYS.instructorAssigned.max),
-    review: period(DELAYS.instructorAssigned.max, DELAYS.reviewEnd.max),
+    completeness: after(completeness),
+    instruction: { start: after(instruction.start), end: after(instruction.end) },
     committee,
-    committeeSessions: sessionsWithin(committee, sessions),
-    decision: period(decision.min, decision.max),
-    nextCommittee: period(decision.min + nextCommittee.min, decision.max + nextCommittee.max),
-    edofAnswer: period(decision.min + edofAnswer, decision.max + edofAnswer),
-    registrationEnd: period(decision.min + years, decision.max + years),
-    renewalStart: after(decision.min + years - renewalLeadTime),
+    committeeSessions: sessionsWithin({ start: committee, end: committee }, sessions),
+    decision: after(decision),
+    nextCommittee: after(decision + nextCommittee),
+    edofAnswer: after(decision + edofAnswer),
+    registrationEnd: after(decision + years),
+    renewalStart: after(decision + years - renewalLeadTime),
   };
 }

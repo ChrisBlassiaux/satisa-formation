@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import {
   DISCLAIMER,
+  ESTIMATE_NOTE,
   PHASE_ONE_SHORT,
   USEFUL_LINKS,
   WAITING,
@@ -57,17 +58,13 @@ export default function DepositTimelinePrint({ values, timeline, generatedOn }: 
         </p>
 
         <p className="dt-sheet__phase dt-sheet__phase--decision">Phase 2 · Obtenir la décision chez France Compétences</p>
+        <p className="dt-sheet__estimate">{fr(ESTIMATE_NOTE)}</p>
 
         <ol className="dt-sheet__steps">
           {decisionSteps(values.registry, timeline).map((step) => (
             <li key={step.number}>
               <div className="dt-sheet__dates">
-                {step.dates.map((date) => (
-                  <div key={date.value}>
-                    {date.label && <span>{fr(date.label)}</span>}
-                    <strong>{capitalize(unmarkDates(date.value))}</strong>
-                  </div>
-                ))}
+                <strong>{capitalize(unmarkDates(step.date))}</strong>
               </div>
               <span className="dt-sheet__num">{step.number}</span>
               <div>

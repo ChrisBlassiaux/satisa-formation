@@ -8,6 +8,7 @@ import {
   DISCLAIMER,
   DURATION_HELP,
   DURATION_LABEL,
+  ESTIMATE_NOTE,
   PHASE_ONE_NOTE,
   contactPath,
   decisionSteps,
@@ -300,6 +301,8 @@ export default function DepositTimeline({ intro, children }: Props) {
                 ))}
               </ul>
 
+              <p className="dt-calendar__estimate">{fr(ESTIMATE_NOTE)}</p>
+
               <div className="dt-actions">
                 <button type="button" className="btn btn--primary" onClick={downloadPdf} disabled={!timeline}>
                   Télécharger le calendrier en PDF
@@ -388,14 +391,9 @@ export default function DepositTimeline({ intro, children }: Props) {
                       <span className="dt-num dt-num--decision">{step.number}</span>
                       <span className="dt-step__text">
                         <span className="dt-step__title">{fr(step.title)}</span>
-                        {step.dates.map((date, index) => (
-                          <span key={index} className="dt-step__date">
-                            {date.label && <span className="dt-step__label">{fr(date.label)}</span>}
-                            <span>
-                              <Dated text={capitalize(date.value)} />
-                            </span>
-                          </span>
-                        ))}
+                        <span className="dt-step__date">
+                          <Dated text={capitalize(step.date)} />
+                        </span>
                       </span>
                     </button>
                     <div id={`dt-step-${step.number}`} className="dt-step__panel" hidden={!open}>

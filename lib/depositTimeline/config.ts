@@ -1,15 +1,14 @@
 // Settings of the "deposit timeline" tool. Edit the values here, nothing else needs to change.
-// All delays are in months, counted from the deposit date unless stated otherwise.
-
+// All delays are in months, counted from the deposit date unless stated otherwise. The tool shows one month per
+// step, as an estimate: the decision usually takes `decision` months, and can take up to `maxDecision`.
 export const DELAYS = {
-  completeness: { min: 0, max: 1 },
-  instructorAssigned: { min: 1, max: 2 },
-  reviewEnd: { min: 5, max: 8 },
-  committee: { min: 5, max: 8 },
-  // Same "6 à 9 mois" as the FAQ, the blog and the Advent calendar fact sheet: keep them aligned.
-  decision: { min: 6, max: 9 },
+  completeness: 1,
+  instruction: { start: 2, end: 5 },
+  committee: 6,
+  decision: 6,
+  maxDecision: 9,
   /** After an adjournment, counted from the decision. */
-  nextCommittee: { min: 1, max: 3 },
+  nextCommittee: 2,
   /** Average answer time to an EDOF access request, counted from the decision. */
   edofAnswer: 2,
   /** Satisa advice: start preparing the renewal this long before the registration ends. */

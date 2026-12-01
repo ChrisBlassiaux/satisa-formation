@@ -47,10 +47,6 @@ function from(month: string): string {
   return /^[aoà]/.test(month) ? `d'${month}` : `de ${month}`;
 }
 
-export function until(date: Date): string {
-  return `d'ici ${formatMonthYear(date)}`;
-}
-
 /** The year of the first month is only written when it differs from the second one. */
 function pair(start: Date, end: Date): [string, string] {
   const sameYear = start.getFullYear() === end.getFullYear();
@@ -59,12 +55,6 @@ function pair(start: Date, end: Date): [string, string] {
 
 function sameMonth(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
-}
-
-export function between(start: Date, end: Date): string {
-  if (sameMonth(start, end)) return `vers ${formatMonthYear(end)}`;
-  const [first, last] = pair(start, end);
-  return `entre ${first} et ${last}`;
 }
 
 export function fromTo(start: Date, end: Date): string {

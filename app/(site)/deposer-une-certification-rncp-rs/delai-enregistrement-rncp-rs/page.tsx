@@ -66,7 +66,7 @@ export default function DepositTimelinePage() {
             </div>
             <Image
               className="sim-cover__visual"
-              src="/images/simulateur/apercu-calendrier-depot-v1.webp"
+              src="/images/simulateur/apercu-calendrier-depot-v2.webp"
               alt=""
               aria-hidden="true"
               width={1535}

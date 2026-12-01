@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   addMonths,
-  between,
   capitalize,
   formatFullDate,
   fromTo,
@@ -11,17 +10,15 @@ import {
   splitDates,
   toIsoDate,
   unmarkDates,
-  until,
 } from "../../lib/depositTimeline/dates.ts";
 import { decodeLink, encodeLink, pdfFileName } from "../../lib/depositTimeline/link.ts";
-import { computeTimeline, type Period } from "../../lib/depositTimeline/timeline.ts";
+import { computeTimeline } from "../../lib/depositTimeline/timeline.ts";
 
 const date = (iso: string) => {
   const parsed = parseIsoDate(iso);
   assert.ok(parsed, `date invalide : ${iso}`);
   return parsed;
 };
-const isoPeriod = ({ start, end }: Period) => [toIsoDate(start), toIsoDate(end)];
 // Intl uses non-breaking spaces in some environments: compare with plain ones.
 const plain = (text: string) => text.replace(/[  ]/g, " ");
 
@@ -46,43 +43,40 @@ test("ajout de mois : écrêtage en fin de mois, années bissextiles, changement
   assert.equal(add("2027-03-31", -1), "2027-02-28");
 });
 
-test("calendrier d'un dépôt au 15 janvier 2027, pour 5 ans", () => {
+test("calendrier d'un dépôt au 15 janvier 2027, pour 5 ans : un mois par étape", () => {
   const t = computeTimeline(date("2027-01-15"), 5, []);
-  assert.equal(toIsoDate(t.completenessBy), "2027-02-15");
-  assert.deepEqual(isoPeriod(t.instructor), ["2027-02-15", "2027-03-15"]);
-  assert.deepEqual(isoPeriod(t.review), ["2027-03-15", "2027-09-15"]);
-  assert.deepEqual(isoPeriod(t.committee), ["2027-06-15", "2027-09-15"]);
-  assert.deepEqual(isoPeriod(t.decision), ["2027-07-15", "2027-10-15"]);
-  assert.deepEqual(isoPeriod(t.nextCommittee), ["2027-08-15", "2028-01-15"]);
-  assert.deepEqual(isoPeriod(t.edofAnswer), ["2027-09-15", "2027-12-15"]);
-  assert.deepEqual(isoPeriod(t.registrationEnd), ["2032-07-15", "2032-10-15"]);
+  assert.equal(toIsoDate(t.completeness), "2027-02-15");
+  assert.deepEqual([toIsoDate(t.instruction.start), toIsoDate(t.instruction.end)], ["2027-03-15", "2027-06-15"]);
+  assert.equal(toIsoDate(t.committee), "2027-07-15");
+  assert.equal(toIsoDate(t.decision), "2027-07-15");
+  assert.equal(toIsoDate(t.nextCommittee), "2027-09-15");
+  assert.equal(toIsoDate(t.edofAnswer), "2027-09-15");
+  assert.equal(toIsoDate(t.registrationEnd), "2032-07-15");
   assert.equal(toIsoDate(t.renewalStart), "2031-07-15");
 });
 
 test("durée de 3 ans", () => {
   const t = computeTimeline(date("2027-01-15"), 3, []);
-  assert.deepEqual(isoPeriod(t.registrationEnd), ["2030-07-15", "2030-10-15"]);
+  assert.equal(toIsoDate(t.registrationEnd), "2030-07-15");
   assert.equal(toIsoDate(t.renewalStart), "2029-07-15");
 });
 
 test("fin de mois : l'écrêtage ne se cumule pas d'une étape à l'autre", () => {
   const t = computeTimeline(date("2027-08-31"), 5, []);
-  assert.deepEqual(isoPeriod(t.decision), ["2028-02-29", "2028-05-31"]);
+  assert.equal(toIsoDate(t.decision), "2028-02-29");
+  assert.equal(toIsoDate(t.nextCommittee), "2028-04-30");
 });
 
-test("séances de la commission : seules celles de la fenêtre, triées", () => {
-  const sessions = ["2027-12-16", "2027-09-24", "2027-05-28", "2027-06-25"];
+test("séances de la commission : seules celles du mois prévu, triées", () => {
+  const sessions = ["2027-12-16", "2027-07-29", "2027-06-25", "2027-07-01"];
   const t = computeTimeline(date("2027-01-15"), 5, sessions);
-  assert.deepEqual(t.committeeSessions.map(toIsoDate), ["2027-06-25", "2027-09-24"]);
+  assert.deepEqual(t.committeeSessions.map(toIsoDate), ["2027-07-01", "2027-07-29"]);
 });
 
-test("formulation des périodes", () => {
-  assert.equal(plain(between(date("2027-06-15"), date("2027-09-15"))), "entre juin et septembre 2027");
-  assert.equal(plain(between(date("2027-11-15"), date("2028-02-15"))), "entre novembre 2027 et février 2028");
-  assert.equal(plain(between(date("2027-06-01"), date("2027-06-30"))), "vers juin 2027");
+test("formulation des dates", () => {
   assert.equal(plain(fromTo(date("2027-04-15"), date("2027-10-15"))), "d'avril à octobre 2027");
-  assert.equal(plain(fromTo(date("2027-03-15"), date("2027-09-15"))), "de mars à septembre 2027");
-  assert.equal(plain(until(date("2027-02-15"))), "d'ici février 2027");
+  assert.equal(plain(fromTo(date("2027-03-15"), date("2027-06-15"))), "de mars à juin 2027");
+  assert.equal(plain(fromTo(date("2027-11-15"), date("2028-02-15"))), "de novembre 2027 à février 2028");
   assert.equal(plain(formatFullDate(date("2027-02-01"))), "1er février 2027");
 });
 
