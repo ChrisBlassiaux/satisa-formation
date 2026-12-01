@@ -4,9 +4,10 @@
 export const ANNEE_AVENT = 2026;
 export const NOMBRE_CASES = 24;
 
-export type TypeCase = "guide" | "checklist" | "modele" | "infographie" | "video" | "outil" | "citation" | "offre";
+export type TypeCase = "fiche" | "guide" | "checklist" | "modele" | "infographie" | "video" | "outil" | "citation" | "offre";
 
 export const TYPE_LABELS: Record<TypeCase, string> = {
+  fiche: "Fiche mémo",
   guide: "Guide",
   checklist: "Checklist",
   modele: "Modèle",
