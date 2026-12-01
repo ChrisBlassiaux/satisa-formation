@@ -3,9 +3,9 @@
 
 import type { FaqItem } from "@/lib/formations";
 import { ROUTES } from "@/lib/routes";
-import { DELAYS, EXTERNAL_LINKS, LAST_UPDATE, VADEMECUM_VERSION } from "./config.ts";
+import { DELAYS, EXTERNAL_LINKS, LAST_UPDATE, REGISTRATION_YEARS, VADEMECUM_VERSION } from "./config.ts";
 import { formatFullDate, formatMonthYear, fromTo, markDate, unmarkDates } from "./dates.ts";
-import type { Duration, Registry, Timeline } from "./timeline.ts";
+import type { Registry, Timeline } from "./timeline.ts";
 
 export const TOOL_NAME = "Calendrier de votre dépôt";
 export const CONTACT_ORIGIN = "calendrier-depot";
@@ -170,11 +170,11 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
       details: [
         {
           label: "Ce qui se passe",
-          text: "Le directeur général de France Compétences entérine l'avis de la commission. La décision vous est notifiée par mail. Les décisions sont publiées sur le site de France Compétences.",
+          text: "Le directeur général de France Compétences entérine l'avis de la commission. La décision est publiée sur le site de France Compétences, à la page des décisions d'enregistrement.",
         },
       ],
-      link: { label: "Délibérations de la commission", href: EXTERNAL_LINKS.decisions, external: true },
-      summary: "La décision vous est notifiée par mail, puis publiée.",
+      link: { label: "Décisions d'enregistrement", href: EXTERNAL_LINKS.decisions, external: true },
+      summary: "La décision est publiée sur le site de France Compétences, à la page des décisions d'enregistrement.",
     },
   ];
 }
@@ -199,25 +199,30 @@ export type Outcome = {
   key: "registered" | "adjourned" | "refused";
   title: string;
   intro: string;
-  actions: { title?: string; text: string }[];
+  actions: { title?: string; text: string; items?: string[] }[];
   note?: { label: string; text: string };
   /** One sentence and one key date for the bottom of the first printed page. */
   summary: string;
   keyDate: string;
 };
 
-export function outcomes(timeline: Timeline | null, duration: Duration): Outcome[] {
+export function outcomes(timeline: Timeline | null): Outcome[] {
   const { nextCommittee, edofAnswer, renewalLeadTime } = DELAYS;
   const monthOf = (date: Date) => markDate(formatMonthYear(date));
   const edof = timeline
     ? `réponse en ${edofAnswer} mois en moyenne (vers ${monthOf(timeline.edofAnswer)})`
     : `réponse en ${edofAnswer} mois en moyenne`;
+  const registrations = REGISTRATION_YEARS.map((years) => {
+    const dates = timeline?.registrations.find((registration) => registration.years === years);
+    return dates
+      ? `Sur ${years} ans : fin en ${monthOf(dates.end)}, dossier à préparer dès ${monthOf(dates.renewalStart)}.`
+      : `Sur ${years} ans : fin ${years} ans après la décision, dossier à préparer ${renewalLeadTime} mois avant.`;
+  });
   const registrationEnd = timeline
-    ? `en ${monthOf(timeline.registrationEnd)}`
-    : `${duration} ans après la décision`;
-  const renewal = timeline
-    ? `Conseil : commencez à préparer le dossier dès ${monthOf(timeline.renewalStart)}.`
-    : `Conseil : commencez à préparer le dossier ${renewalLeadTime} mois avant.`;
+    ? `Fin d'enregistrement : ${timeline.registrations
+        .map(({ years, end }) => `${monthOf(end)} (${years}\u00a0ans)`)
+        .join(" ou ")}`
+    : `Fin d'enregistrement : ${REGISTRATION_YEARS.join(" ou ")} ans après la décision`;
   const next = timeline ? `en ${monthOf(timeline.nextCommittee)}` : `${nextCommittee} mois après la décision`;
 
   return [
@@ -229,7 +234,7 @@ export function outcomes(timeline: Timeline | null, duration: Duration): Outcome
       actions: [
         {
           title: "Figer le cadre",
-          text: "référentiels, règlement de certification, jurys. Ils doivent rester cohérents avec ce qui a été enregistré. Tenez compte des éventuelles recommandations du courrier de décision.",
+          text: "référentiels, règlement de certification, jurys. Ils doivent rester cohérents avec ce qui a été enregistré. Tenez compte des éventuelles recommandations accompagnant la décision.",
         },
         {
           title: "Communiquer correctement",
@@ -249,10 +254,14 @@ export function outcomes(timeline: Timeline | null, duration: Duration): Outcome
           title: "Habiliter des partenaires (facultatif)",
           text: "vous restez responsable du contrôle de votre réseau.",
         },
-        { title: "Préparer le renouvellement", text: `fin d'enregistrement ${registrationEnd}. ${renewal}` },
+        {
+          title: "Préparer le renouvellement",
+          text: "la durée d'enregistrement est de 5 ans au maximum. Elle peut être de 3 ans, notamment quand les données sur les promotions sont limitées ou pour un métier en évolution ou en émergence.",
+          items: registrations,
+        },
       ],
       summary: "Votre certification est inscrite au répertoire.",
-      keyDate: `Fin d'enregistrement ${registrationEnd}`,
+      keyDate: registrationEnd,
     },
     {
       key: "adjourned",
@@ -292,7 +301,7 @@ export function outcomes(timeline: Timeline | null, duration: Duration): Outcome
 export const WAITING = {
   title: "Pendant l'attente, ce que vous pouvez préparer",
   intro:
-    "Pendant l'instruction, vous ne pouvez pas encore communiquer sur la certification ni la vendre. En revanche, vous pouvez préparer ce qui arrivera juste après la décision :",
+    "Pendant l'instruction, votre certification n'est pas encore active. Vous pouvez en parler, sur votre site ou les réseaux sociaux, à condition de ne pas la présenter comme déjà enregistrée. Vous pouvez aussi préparer ce qui arrivera juste après la décision :",
   items: [
     "continuer à suivre le devenir de vos titulaires, ces données resservent au renouvellement ;",
     "préparer le déroulé de vos sessions de certification (convocations, grilles, PV) ;",
@@ -303,7 +312,7 @@ export const WAITING = {
 
 export const USEFUL_LINKS: TimelineLink[] = [
   { label: "Calendrier des commissions", href: EXTERNAL_LINKS.committeeCalendar, external: true },
-  { label: "Délibérations de la commission (décisions)", href: EXTERNAL_LINKS.decisions, external: true },
+  { label: "Décisions d'enregistrement", href: EXTERNAL_LINKS.decisions, external: true },
   { label: "Répertoire des certifications", href: EXTERNAL_LINKS.register, external: true },
   { label: "Liste des métiers en évolution ou en émergence", href: EXTERNAL_LINKS.emergingJobs, external: true },
   { label: "Vademecum de la certification professionnelle", href: EXTERNAL_LINKS.vademecum, external: true },
@@ -333,7 +342,3 @@ export const FAQ: FaqItem[] = [
       "Vous pouvez demander un échange avec l'instructeur pour comprendre l'avis, puis retravailler le dossier avant de le redéposer. Après trois refus en cinq ans sur un projet similaire, un délai d'un an s'impose avant un nouveau dépôt.",
   },
 ];
-
-export const DURATION_LABEL = "Prévoir un enregistrement de 3 ans";
-export const DURATION_HELP =
-  "La durée maximale est de 5 ans. Prévoyez 3 ans si vos données sur les promotions sont limitées ou fragiles (une seule année, par exemple), ou si vous visez un métier en évolution ou en émergence. Seules la fin d'enregistrement et la date du renouvellement changent.";

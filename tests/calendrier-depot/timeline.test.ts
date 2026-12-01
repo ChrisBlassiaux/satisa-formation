@@ -44,32 +44,35 @@ test("ajout de mois : écrêtage en fin de mois, années bissextiles, changement
 });
 
 test("calendrier d'un dépôt au 15 janvier 2027, pour 5 ans : un mois par étape", () => {
-  const t = computeTimeline(date("2027-01-15"), 5, []);
+  const t = computeTimeline(date("2027-01-15"), []);
   assert.equal(toIsoDate(t.completeness), "2027-02-15");
   assert.deepEqual([toIsoDate(t.instruction.start), toIsoDate(t.instruction.end)], ["2027-03-15", "2027-06-15"]);
   assert.equal(toIsoDate(t.committee), "2027-07-15");
   assert.equal(toIsoDate(t.decision), "2027-07-15");
   assert.equal(toIsoDate(t.nextCommittee), "2027-09-15");
   assert.equal(toIsoDate(t.edofAnswer), "2027-09-15");
-  assert.equal(toIsoDate(t.registrationEnd), "2032-07-15");
-  assert.equal(toIsoDate(t.renewalStart), "2031-07-15");
 });
 
-test("durée de 3 ans", () => {
-  const t = computeTimeline(date("2027-01-15"), 3, []);
-  assert.equal(toIsoDate(t.registrationEnd), "2030-07-15");
-  assert.equal(toIsoDate(t.renewalStart), "2029-07-15");
+test("fin d'enregistrement et renouvellement : les deux durées possibles", () => {
+  const t = computeTimeline(date("2027-01-15"), []);
+  assert.deepEqual(
+    t.registrations.map((r) => [r.years, toIsoDate(r.end), toIsoDate(r.renewalStart)]),
+    [
+      [3, "2030-07-15", "2029-07-15"],
+      [5, "2032-07-15", "2031-07-15"],
+    ],
+  );
 });
 
 test("fin de mois : l'écrêtage ne se cumule pas d'une étape à l'autre", () => {
-  const t = computeTimeline(date("2027-08-31"), 5, []);
+  const t = computeTimeline(date("2027-08-31"), []);
   assert.equal(toIsoDate(t.decision), "2028-02-29");
   assert.equal(toIsoDate(t.nextCommittee), "2028-04-30");
 });
 
 test("séances de la commission : seules celles du mois prévu, triées", () => {
   const sessions = ["2027-12-16", "2027-07-29", "2027-06-25", "2027-07-01"];
-  const t = computeTimeline(date("2027-01-15"), 5, sessions);
+  const t = computeTimeline(date("2027-01-15"), sessions);
   assert.deepEqual(t.committeeSessions.map(toIsoDate), ["2027-07-01", "2027-07-29"]);
 });
 
@@ -89,18 +92,20 @@ test("dates repérées dans les textes : mise en évidence, retrait des repères
 });
 
 test("lien de partage : aller-retour, valeurs invalides ignorées", () => {
-  const values = { deposit: "2027-01-15", registry: "rs", duration: 3, project: "Technicien du sommeil & co" } as const;
+  const values = { deposit: "2027-01-15", registry: "rs", project: "Technicien du sommeil & co" } as const;
   const hash = encodeLink(values);
   assert.ok(hash.startsWith("#"));
   assert.deepEqual(decodeLink(hash), values);
-  assert.deepEqual(decodeLink("#depot=2027-02-30&repertoire=autre&duree=4"), null);
+  assert.deepEqual(decodeLink("#depot=2027-02-30&repertoire=autre"), null);
+  // Older links carried a duration: it is ignored.
+  assert.deepEqual(decodeLink("#depot=2027-01-15&duree=3"), { deposit: "2027-01-15" });
   assert.equal(decodeLink(""), null);
   assert.equal(decodeLink("#main"), null);
   assert.equal(decodeLink(`#projet=${"a".repeat(200)}`)?.project?.length, 80);
 });
 
 test("nom du fichier PDF", () => {
-  const values = { deposit: "2027-01-15", registry: "rncp", duration: 5, project: "" } as const;
+  const values = { deposit: "2027-01-15", registry: "rncp", project: "" } as const;
   assert.equal(pdfFileName(values), "calendrier-depot-rncp-2027-01");
   assert.equal(pdfFileName({ ...values, project: " Éducateur / Santé " }), "calendrier-depot-educateur-sante-2027-01");
 });

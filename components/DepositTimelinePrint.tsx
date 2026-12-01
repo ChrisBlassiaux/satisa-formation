@@ -26,7 +26,7 @@ function Dated({ text }: { text: string }) {
 // everything else. Must only be mounted in the browser.
 export default function DepositTimelinePrint({ values, timeline, generatedOn }: Props) {
   const registry = values.registry === "rncp" ? "RNCP" : "RS";
-  const branches = outcomes(timeline, values.duration);
+  const branches = outcomes(timeline);
   const project = values.project.trim();
 
   return createPortal(
@@ -99,6 +99,15 @@ export default function DepositTimelinePrint({ values, timeline, generatedOn }: 
                 {outcome.actions.map((action) => (
                   <li key={action.title ?? action.text}>
                     {action.title && <strong>{fr(`${action.title} :`)}</strong>} <Dated text={action.text} />
+                    {action.items && (
+                      <ul>
+                        {action.items.map((item) => (
+                          <li key={item}>
+                            <Dated text={item} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
                 ))}
               </ol>

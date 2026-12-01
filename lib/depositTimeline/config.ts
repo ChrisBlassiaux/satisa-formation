@@ -15,6 +15,9 @@ export const DELAYS = {
   renewalLeadTime: 12,
 } as const;
 
+/** Possible registration lengths, in years (5 is the maximum). The tool shows the dates of each. */
+export const REGISTRATION_YEARS = [3, 5] as const;
+
 // Committee meeting dates ("yyyy-mm-dd"), to copy each year from the official PDF.
 // Leave empty while a year is not published: the tool then only shows the time window.
 export const COMMITTEE_SESSIONS: string[] = [];

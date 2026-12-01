@@ -1,10 +1,9 @@
 import { parseIsoDate } from "./dates.ts";
-import type { Duration, Registry } from "./timeline.ts";
+import type { Registry } from "./timeline.ts";
 
 export type FormValues = {
   deposit: string;
   registry: Registry;
-  duration: Duration;
   project: string;
 };
 
@@ -15,7 +14,6 @@ export function encodeLink(values: FormValues): string {
   const params = new URLSearchParams({
     depot: values.deposit,
     repertoire: values.registry,
-    duree: String(values.duration),
   });
   const project = values.project.trim();
   if (project) params.set("projet", project);
@@ -31,8 +29,6 @@ export function decodeLink(hash: string): Partial<FormValues> | null {
   if (deposit && parseIsoDate(deposit)) values.deposit = deposit;
   const registry = params.get("repertoire");
   if (registry === "rncp" || registry === "rs") values.registry = registry;
-  const duration = params.get("duree");
-  if (duration === "3" || duration === "5") values.duration = duration === "3" ? 3 : 5;
   const project = params.get("projet");
   if (project) values.project = project.slice(0, PROJECT_MAX_LENGTH);
 

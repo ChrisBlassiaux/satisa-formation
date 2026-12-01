@@ -6,8 +6,6 @@ import Breadcrumb from "@/components/Breadcrumb";
 import DepositTimelinePrint from "@/components/DepositTimelinePrint";
 import {
   DISCLAIMER,
-  DURATION_HELP,
-  DURATION_LABEL,
   ESTIMATE_NOTE,
   PHASE_ONE_NOTE,
   contactPath,
@@ -31,7 +29,7 @@ import { computeTimeline, type Registry } from "@/lib/depositTimeline/timeline";
 import { ROUTES } from "@/lib/routes";
 import { frenchText as fr } from "@/lib/typography";
 
-const DEFAULTS = { registry: "rncp", duration: 5, project: "" } as const;
+const DEFAULTS = { registry: "rncp", project: "" } as const;
 const REGISTRIES: { value: Registry; label: string }[] = [
   { value: "rncp", label: "RNCP" },
   { value: "rs", label: "RS" },
@@ -122,11 +120,10 @@ export default function DepositTimeline({ intro, children }: Props) {
   };
 
   const deposit = parseIsoDate(values.deposit);
-  const timeline = deposit ? computeTimeline(deposit, values.duration) : null;
+  const timeline = deposit ? computeTimeline(deposit) : null;
   const isPast = deposit !== null && toIsoDate(deposit) < toIsoDate(today);
   const live = Object.keys(edits).length > 0;
   const dateRevision = useRevision(values.deposit, live);
-  const updateRevision = useRevision(`${values.deposit}|${values.duration}`, live);
 
   useEffect(() => {
     if (decodeLink(window.location.hash)) cleanAddress();
@@ -153,7 +150,7 @@ export default function DepositTimeline({ intro, children }: Props) {
     window.clearTimeout(trackingTimer.current);
     trackingTimer.current = window.setTimeout(() => {
       if (parseIsoDate(next.deposit)) {
-        track("calendrier_depot_calcul", { repertoire: next.registry, duree: String(next.duration) });
+        track("calendrier_depot_calcul", { repertoire: next.registry });
       }
     }, TRACKING_DELAY_MS);
   }
@@ -239,21 +236,6 @@ export default function DepositTimeline({ intro, children }: Props) {
                 </div>
               </div>
 
-              <div className="dt-duration">
-                <label className="dt-duration__choice">
-                  <input
-                    type="checkbox"
-                    checked={values.duration === 3}
-                    aria-describedby="dt-duration-help"
-                    onChange={(event) => update({ duration: event.target.checked ? 3 : 5 })}
-                  />
-                  <span>{DURATION_LABEL}</span>
-                </label>
-                <p id="dt-duration-help" className="dt-duration__help">
-                  {fr(DURATION_HELP)}
-                </p>
-              </div>
-
               {isPast && (
                 <p className="dt-form__past">
                   {fr(
@@ -284,8 +266,8 @@ export default function DepositTimeline({ intro, children }: Props) {
                 </h2>
                 {/* The line is always there, so that the badge never moves the content. */}
                 <p className="dt-calendar__notice" aria-hidden="true">
-                  {updateRevision > 0 && (
-                    <span key={updateRevision} className="dt-badge">
+                  {dateRevision > 0 && (
+                    <span key={dateRevision} className="dt-badge">
                       Mis à jour ✓
                     </span>
                   )}
@@ -415,7 +397,7 @@ export default function DepositTimeline({ intro, children }: Props) {
 
           <h3 className="dt-branches__title">{fr("Après la décision : trois issues possibles")}</h3>
           <div className="dt-branches">
-            {outcomes(timeline, values.duration).map((outcome) => (
+            {outcomes(timeline).map((outcome) => (
               <article key={outcome.key} className={`dt-outcome dt-outcome--${outcome.key}`}>
                 <h4 className="dt-outcome__title">{outcome.title}</h4>
                 <div className="dt-outcome__body">
@@ -425,6 +407,15 @@ export default function DepositTimeline({ intro, children }: Props) {
                       <li key={action.title ?? action.text}>
                         {action.title && <strong>{fr(`${action.title} :`)}</strong>}{" "}
                         <Dated text={action.text} />
+                        {action.items && (
+                          <ul className="dt-outcome__items">
+                            {action.items.map((item) => (
+                              <li key={item}>
+                                <Dated text={item} />
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </li>
                     ))}
                   </ol>

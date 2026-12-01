@@ -148,39 +148,6 @@ $dt-side-by-side: 900px;
   }
 }
 
-.dt-duration {
-  margin-top: $spacing-md;
-  padding-top: $spacing-sm;
-  border-top: 1px solid $color-border;
-}
-
-.dt-duration__choice {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: $fs-small;
-  font-weight: 700;
-  color: $color-dark;
-  cursor: pointer;
-
-  input {
-    width: 1.15rem;
-    height: 1.15rem;
-    accent-color: $color-dark;
-
-    &:focus-visible {
-      outline: 3px solid $color-primary;
-      outline-offset: 2px;
-    }
-  }
-}
-
-.dt-duration__help {
-  max-width: 80ch;
-  margin: 0.4rem 0 0;
-  font-size: $fs-small;
-}
-
 .dt-form__past {
   margin: $spacing-md 0 0;
   padding: $spacing-xs $spacing-sm;
@@ -790,6 +757,16 @@ $dt-side-by-side: 900px;
   }
 }
 
+.dt-outcome__items {
+  margin: 0.35rem 0 0;
+  padding-left: 1rem;
+  list-style: disc;
+
+  li + li {
+    margin-top: 0.25rem;
+  }
+}
+
 .dt-outcome__body .dt-outcome__note {
   margin-top: $spacing-sm;
   padding: $spacing-xs $spacing-sm;
@@ -1128,9 +1105,9 @@ $dt-side-by-side: 900px;
 
   .dt-print .dt-sheet__outcomes {
     display: grid;
-    grid-template-columns: 1.35fr 1fr 1fr;
+    grid-template-columns: 1.75fr 1fr 1fr;
     gap: 3mm;
-    margin-top: 4mm;
+    margin-top: 3mm;
   }
 
   .dt-print .dt-sheet__outcome {
@@ -1164,6 +1141,12 @@ $dt-side-by-side: 900px;
       margin-top: 1.2mm;
     }
 
+    ul {
+      margin-top: 0.8mm;
+      padding-left: 3.5mm;
+      list-style: disc;
+    }
+
     > ol + p {
       padding: 0 3.5mm 3mm;
     }
@@ -1183,8 +1166,8 @@ $dt-side-by-side: 900px;
   }
 
   .dt-print .dt-sheet__box {
-    margin-top: 4mm;
-    padding: 4mm;
+    margin-top: 3mm;
+    padding: 3mm 4mm;
     border: 0.4mm solid $color-mint;
     border-radius: 3mm;
     break-inside: avoid;
@@ -1207,7 +1190,7 @@ $dt-side-by-side: 900px;
   }
 
   .dt-print .dt-sheet__links {
-    margin-top: 4mm;
+    margin-top: 3mm;
     break-inside: avoid;
 
     h3 {

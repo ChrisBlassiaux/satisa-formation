@@ -1,8 +1,7 @@
-import { COMMITTEE_SESSIONS, DELAYS } from "./config.ts";
+import { COMMITTEE_SESSIONS, DELAYS, REGISTRATION_YEARS } from "./config.ts";
 import { addMonths, parseIsoDate } from "./dates.ts";
 
 export type Registry = "rncp" | "rs";
-export type Duration = 3 | 5;
 export type Period = { start: Date; end: Date };
 
 export type Timeline = {
@@ -14,8 +13,8 @@ export type Timeline = {
   decision: Date;
   nextCommittee: Date;
   edofAnswer: Date;
-  registrationEnd: Date;
-  renewalStart: Date;
+  /** One entry per possible registration length. */
+  registrations: { years: number; end: Date; renewalStart: Date }[];
 };
 
 function monthIndex(date: Date): number {
@@ -31,13 +30,12 @@ export function sessionsWithin(period: Period, sessions: string[]): Date[] {
     .sort((a, b) => a.getTime() - b.getTime());
 }
 
-export function computeTimeline(deposit: Date, duration: Duration, sessions = COMMITTEE_SESSIONS): Timeline {
+export function computeTimeline(deposit: Date, sessions = COMMITTEE_SESSIONS): Timeline {
   // Months are always added to the deposit date, so that end-of-month clamping never accumulates.
   const after = (months: number) => addMonths(deposit, months);
 
   const { completeness, instruction, decision, nextCommittee, edofAnswer, renewalLeadTime } = DELAYS;
   const committee = after(DELAYS.committee);
-  const years = duration * 12;
 
   return {
     deposit,
@@ -48,7 +46,10 @@ export function computeTimeline(deposit: Date, duration: Duration, sessions = CO
     decision: after(decision),
     nextCommittee: after(decision + nextCommittee),
     edofAnswer: after(decision + edofAnswer),
-    registrationEnd: after(decision + years),
-    renewalStart: after(decision + years - renewalLeadTime),
+    registrations: REGISTRATION_YEARS.map((years) => ({
+      years,
+      end: after(decision + years * 12),
+      renewalStart: after(decision + years * 12 - renewalLeadTime),
+    })),
   };
 }
