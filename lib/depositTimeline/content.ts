@@ -64,8 +64,8 @@ export function depositLabel(timeline: Timeline | null): string {
 export type DecisionStep = {
   number: number;
   title: string;
-  /** Date lines shown on the timeline. */
-  dates: string[];
+  /** Dates shown on the timeline, with a label when a step has more than one. */
+  dates: { label?: string; value: string }[];
   details: { label: string; text: string }[];
   link?: TimelineLink;
   /** One-line description for the printed version. */
@@ -84,7 +84,7 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
     {
       number: 1,
       title: "Déposer le dossier",
-      dates: [timeline ? markDate(formatFullDate(timeline.deposit)) : "Jour J"],
+      dates: [{ value: timeline ? markDate(formatFullDate(timeline.deposit)) : "Jour J" }],
       details: [
         { label: "Ce qui se passe", text: "Vous déposez le dossier sur la téléprocédure de France Compétences." },
         {
@@ -97,7 +97,7 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
     {
       number: 2,
       title: "Complétude administrative",
-      dates: [timeline ? markDate(until(timeline.completenessBy)) : `d'ici J + ${completeness.max} mois`],
+      dates: [{ value: timeline ? markDate(until(timeline.completenessBy)) : `d'ici J + ${completeness.max} mois` }],
       details: [
         {
           label: "Ce qui se passe",
@@ -113,15 +113,18 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
     {
       number: 3,
       title: "Instruction",
-      dates: timeline
-        ? [
-            `Instructeur nommé ${markDate(between(timeline.instructor.start, timeline.instructor.end))}`,
-            `Instruction jusqu'à ${markDate(formatMonthYear(timeline.review.end))} environ`,
-          ]
-        : [
-            `Instructeur nommé à ${offset(instructorAssigned.min, instructorAssigned.max)}`,
-            `Instruction jusqu'à J + ${reviewEnd.max} mois environ`,
-          ],
+      dates: [
+        {
+          label: "Instructeur nommé",
+          value: timeline
+            ? markDate(between(timeline.instructor.start, timeline.instructor.end))
+            : offset(instructorAssigned.min, instructorAssigned.max),
+        },
+        {
+          label: "Fin d'instruction (environ)",
+          value: timeline ? markDate(formatMonthYear(timeline.review.end)) : `J + ${reviewEnd.max} mois`,
+        },
+      ],
       details: [
         {
           label: "Ce qui se passe",
@@ -142,7 +145,9 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
     {
       number: 4,
       title: "Commission",
-      dates: [timeline ? markDate(between(timeline.committee.start, timeline.committee.end)) : offset(committee.min, committee.max)],
+      dates: [
+        { value: timeline ? markDate(between(timeline.committee.start, timeline.committee.end)) : offset(committee.min, committee.max) },
+      ],
       details: [
         {
           label: "Ce qui se passe",
@@ -162,7 +167,9 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
     {
       number: 5,
       title: "Décision du directeur général",
-      dates: [timeline ? markDate(between(timeline.decision.start, timeline.decision.end)) : offset(decision.min, decision.max)],
+      dates: [
+        { value: timeline ? markDate(between(timeline.decision.start, timeline.decision.end)) : offset(decision.min, decision.max) },
+      ],
       details: [
         {
           label: "Ce qui se passe",

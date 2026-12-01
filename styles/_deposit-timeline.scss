@@ -5,6 +5,7 @@
 $dt-yellow: $color-ray-yellow-soft;
 $dt-cream: #fff4d3;
 $dt-line: rgba($color-dark, 0.22);
+$dt-side-by-side: 900px;
 
 // ---------- Cover and form ----------
 .dt-cover {
@@ -23,16 +24,26 @@ $dt-line: rgba($color-dark, 0.22);
   }
 }
 
-.dt-form {
+// One block in two parts: the form, then the calendar it drives (side by side on wide screens).
+.dt-tool {
   // Above the preview image of the cover.
   position: relative;
   z-index: 1;
+  display: grid;
   margin-top: $spacing-md;
-  padding: $spacing-md;
+  overflow: hidden;
   border: 1px solid rgba($color-dark, 0.16);
   border-radius: $radius-lg;
   background: $color-white;
   box-shadow: 0 18px 46px rgba($color-dark, 0.14);
+
+  @media (min-width: $dt-side-by-side) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+.dt-form {
+  padding: $spacing-md;
 
   @include from($bp-tablet) {
     padding: $spacing-lg;
@@ -42,14 +53,6 @@ $dt-line: rgba($color-dark, 0.22);
 .dt-form__fields {
   display: grid;
   gap: $spacing-md;
-
-  @include from($bp-tablet) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @include from($bp-desktop) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 .dt-field {
@@ -187,60 +190,100 @@ $dt-line: rgba($color-dark, 0.22);
   color: $color-dark;
 }
 
-// ---------- Results: a framed block with a dark header, the key dates, then the actions ----------
-.dt-result {
-  position: relative;
-  z-index: 1;
-  margin-top: $spacing-lg;
-  overflow: hidden;
-  border: 1px solid rgba($color-dark, 0.16);
-  border-radius: $radius-lg;
-  background: $color-white;
-  box-shadow: 0 18px 46px rgba($color-dark, 0.14);
-}
-
-.dt-result__head {
+// ---------- The calendar: dark side of the block ----------
+.dt-calendar {
+  display: flex;
+  flex-direction: column;
   padding: $spacing-md;
   background: $color-dark;
-
-  @include from($bp-tablet) {
-    padding: $spacing-md $spacing-lg;
-  }
-}
-
-.dt-result__title {
-  margin: 0;
-  font-size: clamp(1.25rem, 1.2vw + 0.9rem, 1.6rem);
-  color: $color-white;
-}
-
-.dt-result__body {
-  padding: $spacing-md;
 
   @include from($bp-tablet) {
     padding: $spacing-lg;
   }
 }
 
-.dt-keys {
-  display: grid;
-  gap: $spacing-sm;
+.dt-calendar__title {
   margin: 0;
+  font-size: clamp(1.35rem, 1.2vw + 1rem, 1.75rem);
+  color: $color-white;
+}
+
+.dt-calendar__date {
+  display: inline-block;
+  color: $color-mint;
+}
+
+.dt-calendar__notice {
+  min-height: 1.9rem;
+  margin: $spacing-xs 0 0;
+}
+
+// Shown for two seconds after each change.
+.dt-badge {
+  display: inline-block;
+  padding: 0.15em 0.75em;
+  border-radius: 999px;
+  background: $color-mint;
+  font-size: $fs-small;
+  font-weight: 700;
+  color: $color-dark;
+  animation: dt-badge 2.4s ease forwards;
+}
+
+@keyframes dt-badge {
+  0% {
+    opacity: 0;
+  }
+
+  10%,
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.dt-slide {
+  animation: dt-slide 0.5s ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes dt-slide {
+  from {
+    opacity: 0;
+    transform: translateY(0.7em);
+  }
+}
+
+.dt-keys {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: $spacing-xs 0 0;
   padding: 0;
   list-style: none;
-
-  @include from($bp-tablet) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 .dt-keys__item {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: $spacing-md;
-  border-radius: $radius-md;
-  background: $color-dark;
+  justify-content: center;
+  gap: 0.2rem;
+  padding-block: $spacing-sm;
+  border-top: 1px solid rgba($color-white, 0.16);
+
+  @include from($bp-tablet) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-sm;
+  }
 }
 
 .dt-keys__label {
@@ -250,10 +293,13 @@ $dt-line: rgba($color-dark, 0.22);
 }
 
 .dt-keys__value {
-  font-size: clamp(1.25rem, 1.2vw + 0.9rem, 1.6rem);
-  line-height: 1.25;
-  text-wrap: balance;
+  font-size: clamp(1.15rem, 0.7vw + 0.95rem, 1.35rem);
+  line-height: 1.3;
   color: $color-white;
+
+  @include from($bp-tablet) {
+    text-align: right;
+  }
 }
 
 .dt-actions {
@@ -261,7 +307,8 @@ $dt-line: rgba($color-dark, 0.22);
   flex-wrap: wrap;
   align-items: center;
   gap: $spacing-xs $spacing-sm;
-  margin-top: $spacing-md;
+  padding-top: $spacing-sm;
+  border-top: 1px solid rgba($color-white, 0.16);
 
   .btn {
     white-space: normal;
@@ -272,27 +319,39 @@ $dt-line: rgba($color-dark, 0.22);
     cursor: not-allowed;
     transform: none;
   }
+
+  .btn:focus-visible,
+  a:focus-visible {
+    outline: 3px solid $dt-yellow;
+    outline-offset: 2px;
+  }
+}
+
+.btn.dt-actions__copy {
+  border-color: rgba($color-white, 0.4);
+  color: $color-white;
+
+  &:hover {
+    border-color: $color-mint;
+    color: $color-mint;
+  }
 }
 
 .dt-actions__more {
   flex-basis: 100%;
+  margin-top: $spacing-xs;
+  font-size: $fs-small;
   font-weight: 700;
-  color: $color-dark;
+  color: $color-white;
   text-decoration: underline;
   text-underline-offset: 4px;
-
-  @include from($bp-tablet) {
-    flex-basis: auto;
-    order: 1;
-    margin-left: auto;
-  }
 }
 
 .dt-actions__status {
   margin: $spacing-xs 0 0;
   font-size: $fs-small;
   font-weight: 600;
-  color: $color-primary-dark;
+  color: $color-mint;
 
   &:empty {
     margin: 0;
@@ -303,47 +362,18 @@ $dt-line: rgba($color-dark, 0.22);
   width: 100%;
   margin-top: $spacing-xs;
   padding: 0.6em 0.9em;
-  border: 1px solid $dt-line;
+  border: 0;
   border-radius: $radius-sm;
+  background: $color-white;
   font: inherit;
   font-size: $fs-small;
+  color: $color-dark;
 }
 
 // A computed date inside a text.
 .dt-date {
   font-weight: 800;
   color: $color-dark;
-}
-
-// Light sweeping across a block whose dates have just changed.
-.dt-shine-host {
-  position: relative;
-  overflow: hidden;
-}
-
-.dt-shine {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    105deg,
-    transparent 30%,
-    rgba($color-mint, 0.45) 45%,
-    rgba($color-white, 0.7) 52%,
-    transparent 68%
-  );
-  transform: translateX(-100%);
-  animation: dt-shine 1.1s ease-in-out forwards;
-
-  @media (prefers-reduced-motion: reduce) {
-    display: none;
-  }
-}
-
-@keyframes dt-shine {
-  to {
-    transform: translateX(100%);
-  }
 }
 
 .dt-timeline {
@@ -361,10 +391,6 @@ $dt-line: rgba($color-dark, 0.22);
   text-align: center;
   color: $color-dark;
 
-  > span {
-    padding: 0.2em 0.5em;
-    border-radius: $radius-sm;
-  }
 
   &::before,
   &::after {
@@ -600,7 +626,10 @@ $dt-line: rgba($color-dark, 0.22);
 }
 
 .dt-step__date {
-  margin-top: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 0.35rem;
   font-size: $fs-small;
   font-weight: 600;
   line-height: 1.5;
@@ -1001,8 +1030,19 @@ $dt-line: rgba($color-dark, 0.22);
   .dt-print .dt-sheet__dates {
     display: flex;
     flex-direction: column;
-    gap: 1mm;
+    gap: 2mm;
     text-align: right;
+
+    div {
+      display: flex;
+      flex-direction: column;
+    }
+
+    span {
+      font-size: 9pt;
+      font-weight: 600;
+      color: $color-muted;
+    }
 
     strong {
       font-size: 12.5pt;

@@ -68,21 +68,20 @@ function printAs(fileName: string) {
   window.print();
 }
 
-// A light sweeps across its block each time the watched dates change, once the visitor has edited the form
-// (never on the first display). The block needs the "dt-shine-host" class.
-function Shine({ watch, live }: { watch: string; live: boolean }) {
+// Number of times the watched value changed since the visitor started editing the form (0 on the first display).
+// Used as a key to restart an animation.
+function useRevision(watch: string, live: boolean): number {
   const [state, setState] = useState({ watch, revision: 0 });
   if (state.watch !== watch) setState({ watch, revision: live ? state.revision + 1 : 0 });
-  return state.revision ? <span key={state.revision} className="dt-shine" aria-hidden="true" /> : null;
+  return state.revision;
 }
 
-// A text whose computed dates stand out. "children" is added inside each date.
-function Dated({ text, children }: { text: string; children?: (date: string) => ReactNode }) {
+// A text whose computed dates stand out.
+function Dated({ text }: { text: string }) {
   return splitDates(fr(text)).map((part, index) =>
     index % 2 ? (
-      <strong key={index} className={`dt-date${children ? " dt-shine-host" : ""}`}>
+      <strong key={index} className="dt-date">
         {part}
-        {children?.(part)}
       </strong>
     ) : (
       part
@@ -125,6 +124,8 @@ export default function DepositTimeline({ intro, children }: Props) {
   const timeline = deposit ? computeTimeline(deposit, values.duration) : null;
   const isPast = deposit !== null && toIsoDate(deposit) < toIsoDate(today);
   const live = Object.keys(edits).length > 0;
+  const dateRevision = useRevision(values.deposit, live);
+  const updateRevision = useRevision(`${values.deposit}|${values.duration}`, live);
 
   useEffect(() => {
     if (decodeLink(window.location.hash)) cleanAddress();
@@ -181,121 +182,134 @@ export default function DepositTimeline({ intro, children }: Props) {
         <div className="container sim-cover">{intro}</div>
 
         <div className="container">
-          <form className="dt-form" onSubmit={(event) => event.preventDefault()}>
-            <div className="dt-form__fields">
-              <div className="dt-field">
-                <label htmlFor="dt-deposit" className="dt-field__label">
-                  Date de dépôt envisagée
-                </label>
-                <input
-                  id="dt-deposit"
-                  type="date"
-                  required
-                  min="2020-01-01"
-                  max="2100-12-31"
-                  value={values.deposit}
-                  onChange={(event) => update({ deposit: event.target.value })}
-                />
-              </div>
-
-              <fieldset className="dt-field">
-                <legend className="dt-field__label">Répertoire visé</legend>
-                <div className="dt-segmented">
-                  {REGISTRIES.map(({ value, label }) => (
-                    <label key={value}>
-                      <input
-                        type="radio"
-                        name="registry"
-                        value={value}
-                        checked={values.registry === value}
-                        onChange={() => update({ registry: value })}
-                      />
-                      <span>{label}</span>
-                    </label>
-                  ))}
+          <div className="dt-tool">
+            <form className="dt-form" onSubmit={(event) => event.preventDefault()}>
+              <div className="dt-form__fields">
+                <div className="dt-field">
+                  <label htmlFor="dt-deposit" className="dt-field__label">
+                    Date de dépôt envisagée
+                  </label>
+                  <input
+                    id="dt-deposit"
+                    type="date"
+                    required
+                    min="2020-01-01"
+                    max="2100-12-31"
+                    value={values.deposit}
+                    onChange={(event) => update({ deposit: event.target.value })}
+                  />
                 </div>
-                <p className="dt-field__hint">
-                  {fr("Il ne change pas les dates. Vous hésitez ?")}{" "}
-                  <Link href={ROUTES.certificationRsOuRncp}>Faites le test</Link>
-                </p>
-              </fieldset>
 
-              <div className="dt-field">
-                <label htmlFor="dt-project" className="dt-field__label">
-                  Nom du projet <span className="dt-field__optional">(facultatif)</span>
-                </label>
-                <input
-                  id="dt-project"
-                  type="text"
-                  maxLength={PROJECT_MAX_LENGTH}
-                  autoComplete="off"
-                  value={values.project}
-                  onChange={(event) => update({ project: event.target.value })}
-                />
-                <p className="dt-field__hint">Affiché seulement dans le PDF.</p>
+                <fieldset className="dt-field">
+                  <legend className="dt-field__label">Répertoire visé</legend>
+                  <div className="dt-segmented">
+                    {REGISTRIES.map(({ value, label }) => (
+                      <label key={value}>
+                        <input
+                          type="radio"
+                          name="registry"
+                          value={value}
+                          checked={values.registry === value}
+                          onChange={() => update({ registry: value })}
+                        />
+                        <span>{label}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <p className="dt-field__hint">
+                    {fr("Il ne change pas les dates. Vous hésitez ?")}{" "}
+                    <Link href={ROUTES.certificationRsOuRncp}>Faites le test</Link>
+                  </p>
+                </fieldset>
+
+                <div className="dt-field">
+                  <label htmlFor="dt-project" className="dt-field__label">
+                    Nom du projet <span className="dt-field__optional">(facultatif)</span>
+                  </label>
+                  <input
+                    id="dt-project"
+                    type="text"
+                    maxLength={PROJECT_MAX_LENGTH}
+                    autoComplete="off"
+                    value={values.project}
+                    onChange={(event) => update({ project: event.target.value })}
+                  />
+                  <p className="dt-field__hint">Affiché seulement dans le PDF.</p>
+                </div>
               </div>
-            </div>
 
-            <div className="dt-duration">
-              <label className="dt-duration__choice">
-                <input
-                  type="checkbox"
-                  checked={values.duration === 3}
-                  aria-describedby="dt-duration-help"
-                  onChange={(event) => update({ duration: event.target.checked ? 3 : 5 })}
-                />
-                <span>{DURATION_LABEL}</span>
-              </label>
-              <p id="dt-duration-help" className="dt-duration__help">
-                {fr(DURATION_HELP)}
-              </p>
-            </div>
+              <div className="dt-duration">
+                <label className="dt-duration__choice">
+                  <input
+                    type="checkbox"
+                    checked={values.duration === 3}
+                    aria-describedby="dt-duration-help"
+                    onChange={(event) => update({ duration: event.target.checked ? 3 : 5 })}
+                  />
+                  <span>{DURATION_LABEL}</span>
+                </label>
+                <p id="dt-duration-help" className="dt-duration__help">
+                  {fr(DURATION_HELP)}
+                </p>
+              </div>
 
-            {isPast && (
-              <p className="dt-form__past">
-                {fr(
-                  "Cette date est passée : le calendrier montre où devrait en être un dossier déposé à cette date.",
-                )}
-              </p>
-            )}
-            <noscript>
-              <p className="dt-form__past">
-                Activez JavaScript pour calculer vos dates. Le déroulé ci-dessous reste consultable.
-              </p>
-            </noscript>
-          </form>
+              {isPast && (
+                <p className="dt-form__past">
+                  {fr(
+                    "Cette date est passée : le calendrier montre où devrait en être un dossier déposé à cette date.",
+                  )}
+                </p>
+              )}
+              <noscript>
+                <p className="dt-form__past">
+                  Activez JavaScript pour calculer vos dates. Le déroulé ci-dessous reste consultable.
+                </p>
+              </noscript>
+            </form>
 
-          <div className="dt-result">
-            <div className="dt-result__head dt-shine-host">
-              <h2 className="dt-result__title" aria-live="polite">
-                {deposit
-                  ? `Votre calendrier pour un dépôt le ${formatFullDate(deposit)}`
-                  : "Votre calendrier, à partir de votre date de dépôt"}
-              </h2>
-              <Shine watch={values.deposit} live={live} />
-            </div>
+            <div className="dt-calendar">
+              <div className="dt-calendar__head">
+                <h2 className="dt-calendar__title" aria-live="polite">
+                  {deposit ? (
+                    <>
+                      Votre calendrier pour un dépôt le{" "}
+                      <span key={dateRevision} className={`dt-calendar__date${dateRevision ? " dt-slide" : ""}`}>
+                        {formatFullDate(deposit)}
+                      </span>
+                    </>
+                  ) : (
+                    "Votre calendrier, à partir de votre date de dépôt"
+                  )}
+                </h2>
+                {/* The line is always there, so that the badge never moves the content. */}
+                <p className="dt-calendar__notice" aria-hidden="true">
+                  {updateRevision > 0 && (
+                    <span key={updateRevision} className="dt-badge">
+                      Mis à jour ✓
+                    </span>
+                  )}
+                </p>
+              </div>
 
-            <div className="dt-result__body">
               <ul className="dt-keys" aria-label="Dates clés estimées" aria-live="polite">
                 {keyDates(timeline).map((item) => (
-                  <li key={item.label} className="dt-keys__item dt-shine-host">
+                  <li key={item.label} className="dt-keys__item">
                     <span className="dt-keys__label">{item.label}</span>
                     <strong className="dt-keys__value">{capitalize(item.value)}</strong>
-                    <Shine watch={item.value} live={live} />
                   </li>
                 ))}
               </ul>
 
               <div className="dt-actions">
+                <button type="button" className="btn btn--primary" onClick={downloadPdf} disabled={!timeline}>
+                  Télécharger le calendrier en PDF
+                </button>
+                <button type="button" className="btn dt-actions__copy" onClick={copyLink} disabled={!timeline}>
+                  Copier le lien
+                </button>
                 <a className="dt-actions__more" href="#deroule">
                   {fr("Voir le détail étape par étape")} <span aria-hidden="true">↓</span>
                 </a>
-                <button type="button" className="btn btn--dark" onClick={downloadPdf} disabled={!timeline}>
-                  Télécharger le calendrier en PDF
-                </button>
-                <button type="button" className="btn btn--outline" onClick={copyLink} disabled={!timeline}>
-                  Copier le lien
-                </button>
               </div>
               <p className="dt-actions__status" role="status">
                 {copy.status === "done" && "Lien copié."}
@@ -346,9 +360,8 @@ export default function DepositTimeline({ intro, children }: Props) {
           </div>
 
           <p className="dt-boundary">
-            <span className="dt-shine-host">
+            <span>
               Votre dépôt : <Dated text={depositLabel(timeline)} />
-              <Shine watch={values.deposit} live={live} />
             </span>
           </p>
 
@@ -375,9 +388,12 @@ export default function DepositTimeline({ intro, children }: Props) {
                       <span className="dt-num dt-num--decision">{step.number}</span>
                       <span className="dt-step__text">
                         <span className="dt-step__title">{fr(step.title)}</span>
-                        {step.dates.map((line, index) => (
+                        {step.dates.map((date, index) => (
                           <span key={index} className="dt-step__date">
-                            <Dated text={capitalize(line)}>{(date) => <Shine watch={date} live={live} />}</Dated>
+                            {date.label && <span className="dt-step__label">{fr(date.label)}</span>}
+                            <span>
+                              <Dated text={capitalize(date.value)} />
+                            </span>
                           </span>
                         ))}
                       </span>
@@ -404,8 +420,7 @@ export default function DepositTimeline({ intro, children }: Props) {
             {outcomes(timeline, values.duration).map((outcome) => (
               <article key={outcome.key} className={`dt-outcome dt-outcome--${outcome.key}`}>
                 <h4 className="dt-outcome__title">{outcome.title}</h4>
-                <div className="dt-outcome__body dt-shine-host">
-                  <Shine watch={outcome.actions.map((action) => action.text).join()} live={live} />
+                <div className="dt-outcome__body">
                   <p>{fr(outcome.intro)}</p>
                   <ol className="dt-outcome__actions">
                     {outcome.actions.map((action) => (

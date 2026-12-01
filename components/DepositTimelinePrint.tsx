@@ -62,8 +62,11 @@ export default function DepositTimelinePrint({ values, timeline, generatedOn }: 
           {decisionSteps(values.registry, timeline).map((step) => (
             <li key={step.number}>
               <div className="dt-sheet__dates">
-                {step.dates.map((line) => (
-                  <strong key={line}>{capitalize(unmarkDates(line))}</strong>
+                {step.dates.map((date) => (
+                  <div key={date.value}>
+                    {date.label && <span>{fr(date.label)}</span>}
+                    <strong>{capitalize(unmarkDates(date.value))}</strong>
+                  </div>
                 ))}
               </div>
               <span className="dt-sheet__num">{step.number}</span>
