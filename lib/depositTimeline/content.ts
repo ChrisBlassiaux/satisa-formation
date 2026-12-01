@@ -179,12 +179,18 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
   ];
 }
 
-/** The three dates of the top of the page. */
+/** The dates of the top of the page. The committee and the decision share a line while they fall in the same month. */
 export function keyDates(timeline: Timeline | null): { label: string; value: string }[] {
+  const committee = unmarkDates(month(timeline?.committee, DELAYS.committee));
+  const decision = unmarkDates(month(timeline?.decision, DELAYS.decision));
   return [
     { label: "Instruction", value: unmarkDates(instructionPeriod(timeline)) },
-    { label: "Commission", value: unmarkDates(month(timeline?.committee, DELAYS.committee)) },
-    { label: "Décision finale", value: unmarkDates(month(timeline?.decision, DELAYS.decision)) },
+    ...(committee === decision
+      ? [{ label: "Commission et décision finale", value: decision }]
+      : [
+          { label: "Commission", value: committee },
+          { label: "Décision finale", value: decision },
+        ]),
   ];
 }
 
