@@ -1,0 +1,1249 @@
+@use 'variables' as *;
+
+// Tool « Calendrier de votre dépôt » (prefix dt-). The cover reuses the one of the RS/RNCP test (.rsr-cover).
+// Colour code of the fact sheets: phase 1 turquoise, phase 2 yellow with dark numbers.
+$dt-yellow: $color-ray-yellow-soft;
+$dt-cream: #fff4d3;
+$dt-line: rgba($color-dark, 0.22);
+$dt-side-by-side: 900px;
+
+// ---------- Cover and form ----------
+.dt-cover {
+  .sim-cover {
+    min-height: 0;
+  }
+
+  .sim-cover__text .sim-intro__title {
+    max-width: 28ch;
+  }
+
+  // The preview holds large dates: fainter than on the test page so that it never competes with the title.
+  .sim-cover .sim-cover__visual {
+    left: 72%;
+    opacity: 0.1;
+  }
+}
+
+// One block in two parts: the form, then the calendar it drives (side by side on wide screens).
+.dt-tool {
+  // Above the preview image of the cover.
+  position: relative;
+  z-index: 1;
+  display: grid;
+  margin-top: $spacing-md;
+  overflow: hidden;
+  border: 1px solid rgba($color-dark, 0.16);
+  border-radius: $radius-lg;
+  background: $color-white;
+  box-shadow: 0 18px 46px rgba($color-dark, 0.14);
+
+  @media (min-width: $dt-side-by-side) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+.dt-form {
+  padding: $spacing-md;
+
+  @include from($bp-tablet) {
+    padding: $spacing-lg;
+  }
+}
+
+.dt-form__fields {
+  display: grid;
+  gap: $spacing-md;
+}
+
+.dt-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  input[type='date'],
+  input[type='text'] {
+    display: block;
+    width: 100%;
+    height: 3rem;
+    padding: 0 0.9em;
+    border: 1px solid $dt-line;
+    border-radius: $radius-sm;
+    background: $color-white;
+    font: inherit;
+    color: $color-dark;
+    // iOS gives date fields their own size.
+    -webkit-appearance: none;
+    appearance: none;
+
+    &:focus-visible {
+      outline: 3px solid $color-primary;
+      outline-offset: 1px;
+    }
+  }
+}
+
+.dt-field__label {
+  display: block;
+  margin-bottom: 0.4rem;
+  padding: 0;
+  font-size: $fs-small;
+  font-weight: 700;
+  color: $color-dark;
+}
+
+.dt-field__optional {
+  font-weight: 400;
+  color: $color-muted;
+}
+
+.dt-field__hint {
+  margin: 0.4rem 0 0;
+  font-size: $fs-small;
+
+  a {
+    color: $color-primary-dark;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.dt-segmented {
+  display: flex;
+  gap: 3px;
+  height: 3rem;
+  padding: 3px;
+  border: 1px solid $dt-line;
+  border-radius: $radius-sm;
+
+  label {
+    position: relative;
+    flex: 1;
+    cursor: pointer;
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    border-radius: 5px;
+    font-weight: 700;
+    color: $color-dark;
+  }
+
+  input:checked + span {
+    background: $color-dark;
+    color: $color-white;
+  }
+
+  input:focus-visible + span {
+    outline: 3px solid $color-primary;
+    outline-offset: 2px;
+  }
+}
+
+.dt-form__past {
+  margin: $spacing-md 0 0;
+  padding: $spacing-xs $spacing-sm;
+  border-radius: $radius-sm;
+  background: $dt-cream;
+  font-size: $fs-small;
+  color: $color-dark;
+}
+
+// ---------- The calendar: dark side of the block ----------
+.dt-calendar {
+  display: flex;
+  flex-direction: column;
+  padding: $spacing-md;
+  background: $color-dark;
+
+  @include from($bp-tablet) {
+    padding: $spacing-lg;
+  }
+}
+
+.dt-calendar__title {
+  margin: 0;
+  font-size: clamp(1.35rem, 1.2vw + 1rem, 1.75rem);
+  color: $color-white;
+}
+
+.dt-calendar__date {
+  display: inline-block;
+  color: $color-mint;
+}
+
+.dt-calendar__notice {
+  min-height: 1.9rem;
+  margin: $spacing-xs 0 0;
+}
+
+// Shown for two seconds after each change.
+.dt-badge {
+  display: inline-block;
+  padding: 0.15em 0.75em;
+  border-radius: 999px;
+  background: $color-mint;
+  font-size: $fs-small;
+  font-weight: 700;
+  color: $color-dark;
+  animation: dt-badge 2.4s ease forwards;
+}
+
+@keyframes dt-badge {
+  0% {
+    opacity: 0;
+  }
+
+  10%,
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.dt-slide {
+  animation: dt-slide 0.5s ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes dt-slide {
+  from {
+    opacity: 0;
+    transform: translateY(0.7em);
+  }
+}
+
+.dt-keys {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: $spacing-xs 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dt-keys__item {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  padding-block: $spacing-sm;
+  border-top: 1px solid rgba($color-white, 0.16);
+
+  @include from($bp-tablet) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-sm;
+  }
+}
+
+.dt-keys__label {
+  font-size: $fs-small;
+  font-weight: 700;
+  color: $color-mint;
+}
+
+.dt-keys__value {
+  font-size: clamp(1.15rem, 0.7vw + 0.95rem, 1.35rem);
+  line-height: 1.3;
+  color: $color-white;
+
+  @include from($bp-tablet) {
+    text-align: right;
+  }
+}
+
+.dt-calendar__estimate {
+  margin: 0;
+  padding-block: $spacing-sm;
+  border-top: 1px solid rgba($color-white, 0.16);
+  font-size: $fs-small;
+  color: rgba($color-white, 0.8);
+}
+
+.dt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-xs $spacing-sm;
+  padding-top: $spacing-sm;
+  border-top: 1px solid rgba($color-white, 0.16);
+
+  .btn {
+    white-space: normal;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn:focus-visible,
+  a:focus-visible {
+    outline: 3px solid $dt-yellow;
+    outline-offset: 2px;
+  }
+}
+
+.btn.dt-actions__copy {
+  border-color: rgba($color-white, 0.4);
+  color: $color-white;
+
+  &:hover {
+    border-color: $color-mint;
+    color: $color-mint;
+  }
+}
+
+.dt-actions__more {
+  flex-basis: 100%;
+  margin-top: $spacing-xs;
+  font-size: $fs-small;
+  font-weight: 700;
+  color: $color-white;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.dt-actions__status {
+  margin: $spacing-xs 0 0;
+  font-size: $fs-small;
+  font-weight: 600;
+  color: $color-mint;
+
+  &:empty {
+    margin: 0;
+  }
+}
+
+.dt-actions__url {
+  width: 100%;
+  margin-top: $spacing-xs;
+  padding: 0.6em 0.9em;
+  border: 0;
+  border-radius: $radius-sm;
+  background: $color-white;
+  font: inherit;
+  font-size: $fs-small;
+  color: $color-dark;
+}
+
+// A computed date inside a text.
+.dt-date {
+  font-weight: 800;
+  color: $color-dark;
+}
+
+.dt-timeline {
+  scroll-margin-top: 3rem;
+}
+
+// Boundary between the two phases: the deposit date.
+.dt-boundary {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  margin: 0 0 $spacing-xl;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+  color: $color-dark;
+
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    min-width: 1rem;
+    border-top: 3px dashed $color-ray-yellow-soft;
+  }
+}
+
+// ---------- Timeline ----------
+.dt-phase {
+  margin-bottom: $spacing-xl;
+}
+
+.dt-phase__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-xs $spacing-sm;
+  margin-bottom: $spacing-sm;
+
+  p {
+    margin: 0;
+    font-weight: 600;
+    color: $color-dark;
+  }
+}
+
+.dt-phase__badge {
+  margin: 0;
+  padding: 0.5em 1.1em;
+  border-radius: 999px;
+  background: $color-mint;
+  font-size: $fs-body;
+  color: $color-dark;
+
+  &--decision {
+    background: $dt-yellow;
+  }
+}
+
+.dt-phase__note {
+  margin: 0 0 $spacing-md;
+  padding: $spacing-sm $spacing-md;
+  border-radius: $radius-md;
+  background: $color-mint-light;
+  color: $color-dark;
+}
+
+.dt-num {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: $color-mint;
+  font-size: $fs-small;
+  font-weight: 800;
+  color: $color-dark;
+
+  &--decision {
+    background: $color-dark;
+    color: $color-white;
+  }
+}
+
+// Phase 1: a light vertical list on mobile, four outlined cards on larger screens.
+.dt-prep {
+  display: grid;
+  gap: $spacing-sm;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include from($bp-tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include from($bp-desktop) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  h4 {
+    margin: 0.3rem 0 0.4rem;
+    font-size: $fs-body;
+  }
+
+  p {
+    margin: 0;
+    font-size: $fs-small;
+  }
+
+  .dt-link {
+    display: inline-block;
+    margin-top: 0.5rem;
+  }
+}
+
+.dt-prep__item {
+  position: relative;
+  display: flex;
+  gap: $spacing-sm;
+
+  // Line linking the numbers of the vertical version.
+  &:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 2.25rem;
+    bottom: -0.75rem;
+    left: calc(1rem - 1.5px);
+    width: 3px;
+    background: $color-mint;
+  }
+
+  @include from($bp-tablet) {
+    flex-direction: column;
+    gap: $spacing-xs;
+    padding: $spacing-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+
+    &:not(:last-child)::before {
+      content: none;
+    }
+  }
+}
+
+.dt-link {
+  font-size: $fs-small;
+  font-weight: 600;
+  color: $color-primary-dark;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+// Phase 2: vertical accordion on mobile; on desktop, a horizontal line of steps with one panel underneath.
+.dt-steps {
+  display: grid;
+  gap: $spacing-xs;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include from($bp-desktop) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: $spacing-sm;
+  }
+}
+
+.dt-step {
+  position: relative;
+
+  &:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 3rem;
+    bottom: -1rem;
+    left: calc(1.75rem - 1.5px);
+    width: 3px;
+    background: $dt-yellow;
+  }
+
+  @include from($bp-desktop) {
+    display: contents;
+
+    &:not(:last-child)::before {
+      content: none;
+    }
+  }
+}
+
+.dt-step__button {
+  position: relative;
+  display: flex;
+  gap: $spacing-sm;
+  align-items: flex-start;
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid transparent;
+  border-radius: $radius-md;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: $color-dark;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba($dt-cream, 0.6);
+  }
+
+  &:focus-visible {
+    outline: 3px solid $color-primary;
+    outline-offset: 1px;
+  }
+
+  @include from($bp-desktop) {
+    grid-row: 1;
+    flex-direction: column;
+  }
+}
+
+.dt-step--open .dt-step__button {
+  border-color: $dt-yellow;
+  background: $dt-cream;
+}
+
+// Horizontal line from one number to the next.
+.dt-step:not(:last-child) .dt-step__button::after {
+  @include from($bp-desktop) {
+    content: '';
+    position: absolute;
+    top: calc(0.75rem + 1rem - 1.5px);
+    right: calc(-1 * #{$spacing-sm} - 0.75rem);
+    left: calc(0.75rem + 2.5rem);
+    height: 3px;
+    background: $dt-yellow;
+  }
+}
+
+.dt-step__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.dt-step__title {
+  margin-top: 0.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.dt-step__date {
+  margin-top: 0.35rem;
+  font-size: $fs-small;
+  font-weight: 600;
+  line-height: 1.5;
+  color: $color-teal-dark;
+
+  // One solid block per date, even when it runs over two lines of a narrow column.
+  .dt-date {
+    display: inline-block;
+    border-radius: 5px;
+    background: $dt-yellow;
+    margin-top: 0.15rem;
+    padding: 0.2em 0.45em;
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+}
+
+.dt-step__panel {
+  margin: 0.25rem 0 $spacing-xs 3.5rem;
+  padding: $spacing-sm $spacing-md;
+  border-radius: $radius-md;
+  background: $dt-cream;
+
+  @include from($bp-desktop) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: $spacing-md $spacing-lg;
+  }
+
+  dl {
+    margin: 0;
+    columns: 2 22rem;
+    column-gap: $spacing-lg;
+  }
+
+  dl > div {
+    break-inside: avoid;
+    margin-bottom: $spacing-sm;
+  }
+
+  dt {
+    font-size: $fs-small;
+    font-weight: 700;
+    color: $color-dark;
+  }
+
+  dd {
+    margin: 0.15rem 0 0;
+    color: $color-teal-dark;
+  }
+}
+
+// ---------- Three outcomes ----------
+.dt-branches__title {
+  margin: 0;
+  font-size: 1.35rem;
+  text-align: center;
+}
+
+.dt-branches {
+  display: grid;
+  gap: $spacing-md;
+  margin-top: $spacing-md;
+
+  @include from($bp-desktop) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-top: $spacing-md;
+  }
+}
+
+.dt-outcome {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-white;
+
+  // Fork drawn above the three columns: a vertical stub per column and a bar joining them.
+  @include from($bp-desktop) {
+    &::before {
+      content: '';
+      position: absolute;
+      top: -$spacing-md;
+      left: calc(50% - 1.5px);
+      width: 3px;
+      height: $spacing-md;
+      background: $dt-line;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: -$spacing-md;
+      right: calc(-1 * #{$spacing-md} / 2);
+      left: calc(-1 * #{$spacing-md} / 2);
+      height: 3px;
+      background: $dt-line;
+    }
+
+    &:first-child::after {
+      left: 50%;
+    }
+
+    &:last-child::after {
+      right: 50%;
+    }
+  }
+}
+
+.dt-outcome__title {
+  margin: 0;
+  padding: $spacing-sm $spacing-md;
+  border-radius: calc(#{$radius-lg} - 1px) calc(#{$radius-lg} - 1px) 0 0;
+  font-size: 1.2rem;
+}
+
+.dt-outcome--registered .dt-outcome__title {
+  background: $color-mint;
+  color: $color-dark;
+}
+
+.dt-outcome--adjourned .dt-outcome__title {
+  background: $dt-yellow;
+  color: $color-dark;
+}
+
+.dt-outcome--refused .dt-outcome__title {
+  background: $color-dark;
+  color: $color-white;
+}
+
+.dt-outcome__body {
+  padding: $spacing-sm $spacing-md $spacing-md;
+  font-size: $fs-small;
+
+  p {
+    margin: 0;
+  }
+}
+
+.dt-outcome__actions {
+  display: grid;
+  gap: 0.6rem;
+  margin: $spacing-sm 0 0;
+  padding-left: 1.2rem;
+  list-style: decimal;
+  color: $color-muted;
+
+  strong {
+    color: $color-dark;
+  }
+}
+
+.dt-outcome__items {
+  margin: 0.35rem 0 0;
+  padding-left: 1rem;
+  list-style: disc;
+
+  li + li {
+    margin-top: 0.25rem;
+  }
+}
+
+.dt-outcome__body .dt-outcome__note {
+  margin-top: $spacing-sm;
+  padding: $spacing-xs $spacing-sm;
+  border-radius: $radius-sm;
+  background: $color-surface;
+
+  strong {
+    color: $color-dark;
+  }
+}
+
+.dt-disclaimer {
+  margin: $spacing-lg 0 0;
+  font-size: $fs-small;
+}
+
+// ---------- Waiting box and useful links ----------
+.dt-extras {
+  display: grid;
+  gap: $spacing-lg;
+
+  @include from($bp-desktop) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: $spacing-xl;
+  }
+
+  h2 {
+    font-size: $fs-h3;
+  }
+}
+
+.dt-waiting {
+  display: grid;
+  gap: $spacing-xs;
+  margin: $spacing-sm 0 0;
+  padding-left: 1.2rem;
+  list-style: disc;
+  color: $color-teal-dark;
+}
+
+.dt-useful {
+  ul {
+    display: grid;
+    gap: $spacing-xs;
+    margin: $spacing-sm 0 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+// ---------- Printed version (two A4 pages) ----------
+.dt-print {
+  display: none;
+}
+
+@media print {
+  body:has(> .dt-print) {
+    margin: 0;
+    background: $color-white;
+
+    > :not(.dt-print) {
+      display: none !important;
+    }
+  }
+
+  .dt-print {
+    display: block;
+    color: $color-dark;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+
+    h1,
+    h2,
+    h3,
+    p,
+    ul,
+    ol {
+      margin: 0;
+      padding: 0;
+    }
+
+    p,
+    li {
+      color: $color-dark;
+    }
+
+    ul,
+    ol {
+      list-style: none;
+    }
+
+    a {
+      color: $color-primary-dark;
+      text-decoration: underline;
+    }
+
+    li {
+      break-inside: avoid;
+    }
+  }
+
+  .dt-print .dt-sheet {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 210mm;
+    // Slightly under 297mm: rounding must never push an empty third page.
+    height: 296mm;
+    padding: 12mm 14mm 10mm;
+    overflow: hidden;
+    break-after: page;
+
+    &:last-child {
+      break-after: auto;
+    }
+  }
+
+  .dt-print .dt-sheet__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    img {
+      width: 30mm;
+      height: auto;
+    }
+  }
+
+  .dt-print .dt-sheet__kicker {
+    padding-left: 3mm;
+    border-left: 1.2mm solid $color-primary;
+    font-size: 10pt;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .dt-print h1 {
+    margin-top: 6mm;
+    font-size: 23pt;
+    line-height: 1.15;
+  }
+
+  .dt-print .dt-sheet__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm 7mm;
+    margin-top: 3mm;
+    font-size: 10.5pt;
+    font-weight: 600;
+  }
+
+  .dt-print .dt-sheet__prep {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 1mm 4mm;
+    margin-top: 7mm;
+  }
+
+  .dt-print .dt-sheet__phase {
+    align-self: flex-start;
+    padding: 1.5mm 4mm;
+    border-radius: 999px;
+    background: $color-mint;
+    font-size: 9.5pt;
+    font-weight: 700;
+
+    &--decision {
+      background: $dt-yellow;
+    }
+  }
+
+  .dt-print .dt-sheet__prep-steps {
+    font-size: 8.3pt;
+    font-weight: 600;
+  }
+
+  .dt-print .dt-sheet__prep-note {
+    grid-column: 2;
+    font-size: 8.5pt;
+    color: $color-muted;
+  }
+
+  .dt-print .dt-sheet__boundary {
+    display: flex;
+    align-items: center;
+    gap: 4mm;
+    margin: 5mm 0;
+    font-size: 13pt;
+    font-weight: 800;
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1;
+      border-top: 0.8mm dashed $dt-yellow;
+    }
+  }
+
+  .dt-print .dt-sheet__estimate {
+    margin-top: 2mm;
+    font-size: 8.5pt;
+    color: $color-muted;
+  }
+
+  .dt-print .dt-sheet__steps {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-top: 5mm;
+
+    li {
+      position: relative;
+      display: grid;
+      flex: 1 0 auto;
+      grid-template-columns: 70mm 8mm 1fr;
+      gap: 4mm;
+      align-content: start;
+      align-items: start;
+      padding-bottom: 3mm;
+
+      &:last-child {
+        flex-grow: 0;
+      }
+    }
+
+    li:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      top: 8mm;
+      bottom: 0;
+      left: calc(70mm + 4mm + 4mm - 0.5mm);
+      width: 1mm;
+      background: $dt-yellow;
+    }
+
+    h2 {
+      font-size: 13pt;
+    }
+
+    p {
+      margin-top: 1mm;
+      font-size: 10.5pt;
+      line-height: 1.4;
+    }
+  }
+
+  .dt-print .dt-sheet__dates {
+    display: flex;
+    flex-direction: column;
+    gap: 2mm;
+    text-align: right;
+
+    strong {
+      font-size: 12.5pt;
+      line-height: 1.3;
+      color: $color-teal-dark;
+    }
+  }
+
+  .dt-print .dt-sheet__num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 8mm;
+    height: 8mm;
+    border-radius: 50%;
+    background: $color-dark;
+    font-size: 9.5pt;
+    font-weight: 800;
+    color: $color-white;
+  }
+
+  .dt-print .dt-sheet__after {
+    margin-top: 4mm;
+    margin-bottom: 3mm;
+    font-size: 12pt;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .dt-print .dt-sheet__branches {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3mm;
+  }
+
+  .dt-print .dt-sheet__branch {
+    display: flex;
+    flex-direction: column;
+    gap: 2mm;
+    padding: 4mm;
+    border-radius: 3mm;
+    break-inside: avoid;
+
+    h2 {
+      font-size: 12pt;
+    }
+
+    p {
+      font-size: 9pt;
+      line-height: 1.4;
+    }
+
+    strong {
+      font-size: 9.5pt;
+      line-height: 1.4;
+    }
+  }
+
+  .dt-print .dt-sheet__branch--registered {
+    background: $color-mint-light;
+    border-top: 2mm solid $color-primary;
+  }
+
+  .dt-print .dt-sheet__branch--adjourned {
+    background: $dt-cream;
+    border-top: 2mm solid $dt-yellow;
+  }
+
+  .dt-print .dt-sheet__branch--refused {
+    background: $color-dark;
+    border-top: 2mm solid $color-dark;
+
+    h2,
+    p,
+    strong {
+      color: $color-white;
+    }
+  }
+
+  .dt-print .dt-sheet__title {
+    font-size: 17pt;
+  }
+
+  .dt-print .dt-sheet__outcomes {
+    display: grid;
+    grid-template-columns: 1.75fr 1fr 1fr;
+    gap: 3mm;
+    margin-top: 3mm;
+  }
+
+  .dt-print .dt-sheet__outcome {
+    border: 0.3mm solid $color-border;
+    border-radius: 3mm;
+    break-inside: avoid;
+
+    h3 {
+      padding: 2.5mm 3.5mm;
+      border-radius: 2.7mm 2.7mm 0 0;
+      font-size: 11pt;
+    }
+
+    p,
+    li {
+      font-size: 8pt;
+      line-height: 1.35;
+    }
+
+    > p {
+      padding: 2.5mm 3.5mm 0;
+    }
+
+    ol {
+      margin: 2.5mm 3.5mm 3mm;
+      padding-left: 3.5mm;
+      list-style: decimal;
+    }
+
+    li + li {
+      margin-top: 1.2mm;
+    }
+
+    ul {
+      margin-top: 0.8mm;
+      padding-left: 3.5mm;
+      list-style: disc;
+    }
+
+    > ol + p {
+      padding: 0 3.5mm 3mm;
+    }
+  }
+
+  .dt-print .dt-sheet__outcome--registered h3 {
+    background: $color-mint;
+  }
+
+  .dt-print .dt-sheet__outcome--adjourned h3 {
+    background: $dt-yellow;
+  }
+
+  .dt-print .dt-sheet__outcome--refused h3 {
+    background: $color-dark;
+    color: $color-white;
+  }
+
+  .dt-print .dt-sheet__box {
+    margin-top: 3mm;
+    padding: 3mm 4mm;
+    border: 0.4mm solid $color-mint;
+    border-radius: 3mm;
+    break-inside: avoid;
+
+    h3 {
+      font-size: 11pt;
+    }
+
+    p,
+    li {
+      margin-top: 0.8mm;
+      font-size: 8.5pt;
+      line-height: 1.35;
+    }
+
+    ul {
+      padding-left: 4mm;
+      list-style: disc;
+    }
+  }
+
+  .dt-print .dt-sheet__links {
+    margin-top: 3mm;
+    break-inside: avoid;
+
+    h3 {
+      font-size: 11pt;
+    }
+
+    ul {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      justify-content: space-between;
+      gap: 1mm 4mm;
+      margin-top: 1.5mm;
+    }
+
+    li {
+      font-size: 8.2pt;
+    }
+  }
+
+  .dt-print .dt-sheet__end {
+    margin-top: auto;
+  }
+
+  .dt-print .dt-sheet__disclaimer {
+    padding-top: 3mm;
+    font-size: 7.8pt;
+    line-height: 1.4;
+    color: $color-muted;
+  }
+
+  .dt-print .dt-sheet__footer {
+    display: flex;
+    align-items: center;
+    gap: 5mm;
+    margin-top: 3mm;
+    padding-top: 3mm;
+    border-top: 0.5mm solid $color-mint;
+
+    img {
+      width: 28mm;
+      height: auto;
+    }
+
+    p {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8mm;
+      font-size: 9pt;
+    }
+
+    p:last-child {
+      margin-left: auto;
+      text-align: right;
+    }
+  }
+}

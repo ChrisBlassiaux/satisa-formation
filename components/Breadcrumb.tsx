@@ -23,6 +23,7 @@ const TRAILS: Record<string, BreadcrumbStep[]> = {
   [ROUTES.certificationRncp]: [CERTIFICATION, { name: "Dépôt RNCP", path: ROUTES.certificationRncp }],
   [ROUTES.certificationRs]: [CERTIFICATION, { name: "Dépôt RS", path: ROUTES.certificationRs }],
   [ROUTES.certificationRsOuRncp]: [TOOLS, { name: "Test RS ou RNCP", path: ROUTES.certificationRsOuRncp }],
+  [ROUTES.certificationDelay]: [TOOLS, { name: "Calendrier de votre dépôt", path: ROUTES.certificationDelay }],
   [ROUTES.formations]: [FORMATIONS],
   [ROUTES.formationsConception]: [FORMATIONS, { name: "Conception pédagogique", path: ROUTES.formationsConception }],
   [ROUTES.formationsDigitalisation]: [FORMATIONS, { name: "Digitalisation", path: ROUTES.formationsDigitalisation }],

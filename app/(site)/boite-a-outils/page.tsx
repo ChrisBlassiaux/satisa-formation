@@ -34,7 +34,8 @@ export default function ToolboxPage() {
           <p className="eyebrow">Boîte à outils</p>
           <h1>Des outils gratuits pour avancer sur votre projet</h1>
           <p className="hero-page__subtitle">
-            Quelques minutes suffisent pour estimer un budget ou choisir le bon répertoire. Sans inscription.
+            Quelques minutes suffisent pour estimer un budget, choisir le bon répertoire ou prévoir les délais d&apos;un dépôt.
+            Sans inscription.
           </p>
         </div>
       </section>
@@ -44,7 +45,7 @@ export default function ToolboxPage() {
           <div className="section-head">
             <h2>Nos outils</h2>
           </div>
-          <div className="tb-grid">
+          <div className="tb-grid tb-grid--pairs">
             {TOOLS.map((tool) => (
               <ToolCard key={tool.title} tool={tool} />
             ))}

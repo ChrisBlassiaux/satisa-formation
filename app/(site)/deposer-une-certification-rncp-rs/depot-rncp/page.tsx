@@ -443,6 +443,12 @@ export default function CertificationRncpPage() {
                 Faites le test gratuit : RS ou RNCP ?
               </Link>
             </p>
+            <p style={{ marginTop: "0.5rem" }}>
+              →{" "}
+              <Link href={ROUTES.certificationDelay} style={{ fontStyle: "italic", textDecoration: "underline" }}>
+                Calculez le calendrier de votre dépôt
+              </Link>
+            </p>
           </div>
         </div>
       </section>

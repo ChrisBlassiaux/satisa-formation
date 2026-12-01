@@ -37,6 +37,7 @@ export default function Footer() {
             <ul>
               <li><Link href={ROUTES.formationsSimulateur}>Simulateur de prix e-learning</Link></li>
               <li><Link href={ROUTES.certificationRsOuRncp}>Test RS ou RNCP</Link></li>
+              <li><Link href={ROUTES.certificationDelay}>Calendrier de votre dépôt</Link></li>
               <li><Link href={ROUTES.tools} className="site-footer__more">Voir tous nos outils</Link></li>
             </ul>
           </div>

@@ -193,7 +193,8 @@ export default async function HomePage() {
             </h2>
           </div>
           <div className="tb-grid tb-home">
-            {TOOLS.map((tool) => (
+            {/* L'accueil met en avant les deux premiers outils : la carte « Voir tous nos outils » mène aux autres. */}
+            {TOOLS.slice(0, 2).map((tool) => (
               <ToolCardLink key={tool.title} tool={tool} />
             ))}
             <ToolsMoreCard />

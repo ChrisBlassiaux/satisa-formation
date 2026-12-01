@@ -15,6 +15,11 @@ export const PROJECT_TYPES: FormulaOption[] = [
   { value: IDEA_BOX_TYPE, label: "Boîte à idées" },
 ];
 
+// Origine d'un contact (ex. /rendez-vous?projet=rncp&origine=calendrier-depot), reprise dans l'e-mail reçu.
+export const CONTACT_ORIGIN_LABELS: Record<string, string> = {
+  "calendrier-depot": "Calendrier de dépôt RNCP/RS",
+};
+
 export const PROJECT_TYPE_LABELS: Record<string, string> = Object.fromEntries(
   PROJECT_TYPES.map((type) => [type.value, type.label]),
 );
