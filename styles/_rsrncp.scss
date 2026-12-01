@@ -21,16 +21,24 @@ $rsr-ciel-clair: $color-mint-light;
   }
 }
 
-// Lien vers le test en haut de la page certification, quand le bandeau est occupé par une autre annonce.
+// Ligne vers le test sous les boutons de dépôt, en haut de la page certification (visible pendant la promo de l'Avent).
 .hero-page__test-link {
   margin: $spacing-sm 0 0;
   font-size: $fs-small;
-  font-weight: 600;
+  color: $color-muted;
 
   a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     color: $color-primary-dark;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
 }
 
