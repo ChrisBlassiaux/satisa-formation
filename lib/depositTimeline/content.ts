@@ -82,7 +82,7 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
 
   return [
     {
-      number: 5,
+      number: 1,
       title: "Déposer le dossier",
       dates: [timeline ? markDate(formatFullDate(timeline.deposit)) : "Jour J"],
       details: [
@@ -95,7 +95,7 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
       summary: "Dépôt sur la téléprocédure de France Compétences.",
     },
     {
-      number: 6,
+      number: 2,
       title: "Complétude administrative",
       dates: [timeline ? markDate(until(timeline.completenessBy)) : `d'ici J + ${completeness.max} mois`],
       details: [
@@ -111,7 +111,7 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
       summary: "Vérification des pièces : dossier complet, ou retourné pour compléments.",
     },
     {
-      number: 7,
+      number: 3,
       title: "Instruction",
       dates: timeline
         ? [
@@ -140,7 +140,7 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
       summary: "Un instructeur unique analyse le dossier, puis son rapport est supervisé.",
     },
     {
-      number: 8,
+      number: 4,
       title: "Commission",
       dates: [timeline ? markDate(between(timeline.committee.start, timeline.committee.end)) : offset(committee.min, committee.max)],
       details: [
@@ -160,7 +160,7 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
       summary: "La commission, réunie une fois par mois, rend son avis.",
     },
     {
-      number: 9,
+      number: 5,
       title: "Décision du directeur général",
       dates: [timeline ? markDate(between(timeline.decision.start, timeline.decision.end)) : offset(decision.min, decision.max)],
       details: [

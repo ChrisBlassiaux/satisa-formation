@@ -6,7 +6,6 @@ import {
   WAITING,
   contactPath,
   decisionSteps,
-  keyDates,
   outcomes,
 } from "@/lib/depositTimeline/content";
 import { capitalize, formatFullDate, splitDates, unmarkDates } from "@/lib/depositTimeline/dates";
@@ -46,15 +45,6 @@ export default function DepositTimelinePrint({ values, timeline, generatedOn }: 
           {project && <span>{fr(`Projet : ${project}`)}</span>}
           <span>{fr(`Répertoire : ${registry}`)}</span>
         </p>
-
-        <ul className="dt-sheet__keys">
-          {keyDates(timeline).map((item) => (
-            <li key={item.label}>
-              <span>{item.label}</span>
-              <strong>{capitalize(item.value)}</strong>
-            </li>
-          ))}
-        </ul>
 
         <div className="dt-sheet__prep">
           <p className="dt-sheet__phase">Phase 1 · Préparer chez vous</p>

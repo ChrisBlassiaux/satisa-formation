@@ -68,24 +68,22 @@ function printAs(fileName: string) {
   window.print();
 }
 
-// Flashes its date each time it changes, once the visitor has edited the form (never on the first display).
-function Fresh({ value, live }: { value: string; live: boolean }) {
-  const [state, setState] = useState({ value, revision: 0 });
-  if (state.value !== value) setState({ value, revision: live ? state.revision + 1 : 0 });
-  return (
-    <span key={state.revision} className={state.revision ? "dt-flash" : undefined}>
-      {value}
-    </span>
-  );
+// A light sweeps across its block each time the watched dates change, once the visitor has edited the form
+// (never on the first display). The block needs the "dt-shine-host" class.
+function Shine({ watch, live }: { watch: string; live: boolean }) {
+  const [state, setState] = useState({ watch, revision: 0 });
+  if (state.watch !== watch) setState({ watch, revision: live ? state.revision + 1 : 0 });
+  return state.revision ? <span key={state.revision} className="dt-shine" aria-hidden="true" /> : null;
 }
 
-// A text whose computed dates are highlighted.
-function Dated({ text, live }: { text: string; live: boolean }) {
+// A text whose computed dates stand out. "children" is added inside each date.
+function Dated({ text, children }: { text: string; children?: (date: string) => ReactNode }) {
   return splitDates(fr(text)).map((part, index) =>
     index % 2 ? (
-      <mark key={index} className="dt-date">
-        <Fresh value={part} live={live} />
-      </mark>
+      <strong key={index} className={`dt-date${children ? " dt-shine-host" : ""}`}>
+        {part}
+        {children?.(part)}
+      </strong>
     ) : (
       part
     ),
@@ -112,7 +110,7 @@ export default function DepositTimeline({ intro, children }: Props) {
   const [today] = useState(() => new Date());
   const [shared] = useState(() => (typeof window === "undefined" ? null : decodeLink(window.location.hash)));
   const [edits, setEdits] = useState<Partial<FormValues>>({});
-  const [openStep, setOpenStep] = useState(5);
+  const [openStep, setOpenStep] = useState(1);
   const [copy, setCopy] = useState<{ status: "idle" | "done" | "failed"; url: string }>({ status: "idle", url: "" });
   const trackingTimer = useRef<number | undefined>(undefined);
 
@@ -268,55 +266,52 @@ export default function DepositTimeline({ intro, children }: Props) {
           </form>
 
           <div className="dt-result">
-            <h2 className="dt-result__title" aria-live="polite">
-              {deposit ? (
-                <>
-                  Votre calendrier pour un dépôt le{" "}
-                  <mark className="dt-date">
-                    <Fresh value={formatFullDate(deposit)} live={live} />
-                  </mark>
-                </>
-              ) : (
-                "Votre calendrier, à partir de votre date de dépôt"
-              )}
-            </h2>
-
-            <ul className="dt-keys" aria-label="Dates clés estimées" aria-live="polite">
-              {keyDates(timeline).map((item) => (
-                <li key={item.label} className="dt-keys__item">
-                  <span className="dt-keys__label">{item.label}</span>
-                  <strong className="dt-keys__value">
-                    <Fresh value={capitalize(item.value)} live={live} />
-                  </strong>
-                </li>
-              ))}
-            </ul>
-
-            <div className="dt-actions">
-              <a className="dt-actions__more" href="#deroule">
-                {fr("Voir le détail étape par étape")} <span aria-hidden="true">↓</span>
-              </a>
-              <button type="button" className="btn btn--dark" onClick={downloadPdf} disabled={!timeline}>
-                Télécharger le calendrier en PDF
-              </button>
-              <button type="button" className="btn btn--outline" onClick={copyLink} disabled={!timeline}>
-                Copier le lien
-              </button>
+            <div className="dt-result__head dt-shine-host">
+              <h2 className="dt-result__title" aria-live="polite">
+                {deposit
+                  ? `Votre calendrier pour un dépôt le ${formatFullDate(deposit)}`
+                  : "Votre calendrier, à partir de votre date de dépôt"}
+              </h2>
+              <Shine watch={values.deposit} live={live} />
             </div>
-            <p className="dt-actions__status" role="status">
-              {copy.status === "done" && "Lien copié."}
-              {copy.status === "failed" && fr("Copie impossible : sélectionnez le lien ci-dessous.")}
-            </p>
-            {copy.status === "failed" && (
-              <input
-                className="dt-actions__url"
-                type="text"
-                readOnly
-                aria-label="Lien vers ce calendrier"
-                value={copy.url}
-                onFocus={(event) => event.target.select()}
-              />
-            )}
+
+            <div className="dt-result__body">
+              <ul className="dt-keys" aria-label="Dates clés estimées" aria-live="polite">
+                {keyDates(timeline).map((item) => (
+                  <li key={item.label} className="dt-keys__item dt-shine-host">
+                    <span className="dt-keys__label">{item.label}</span>
+                    <strong className="dt-keys__value">{capitalize(item.value)}</strong>
+                    <Shine watch={item.value} live={live} />
+                  </li>
+                ))}
+              </ul>
+
+              <div className="dt-actions">
+                <a className="dt-actions__more" href="#deroule">
+                  {fr("Voir le détail étape par étape")} <span aria-hidden="true">↓</span>
+                </a>
+                <button type="button" className="btn btn--dark" onClick={downloadPdf} disabled={!timeline}>
+                  Télécharger le calendrier en PDF
+                </button>
+                <button type="button" className="btn btn--outline" onClick={copyLink} disabled={!timeline}>
+                  Copier le lien
+                </button>
+              </div>
+              <p className="dt-actions__status" role="status">
+                {copy.status === "done" && "Lien copié."}
+                {copy.status === "failed" && fr("Copie impossible : sélectionnez le lien ci-dessous.")}
+              </p>
+              {copy.status === "failed" && (
+                <input
+                  className="dt-actions__url"
+                  type="text"
+                  readOnly
+                  aria-label="Lien vers ce calendrier"
+                  value={copy.url}
+                  onFocus={(event) => event.target.select()}
+                />
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -351,8 +346,9 @@ export default function DepositTimeline({ intro, children }: Props) {
           </div>
 
           <p className="dt-boundary">
-            <span>
-              Votre dépôt : <Dated text={depositLabel(timeline)} live={live} />
+            <span className="dt-shine-host">
+              Votre dépôt : <Dated text={depositLabel(timeline)} />
+              <Shine watch={values.deposit} live={live} />
             </span>
           </p>
 
@@ -364,7 +360,7 @@ export default function DepositTimeline({ intro, children }: Props) {
             <noscript
               dangerouslySetInnerHTML={{ __html: "<style>.dt-step__panel[hidden]{display:block!important}</style>" }}
             />
-            <ol className="dt-steps" start={5}>
+            <ol className="dt-steps">
               {steps.map((step) => {
                 const open = openStep === step.number;
                 return (
@@ -381,7 +377,7 @@ export default function DepositTimeline({ intro, children }: Props) {
                         <span className="dt-step__title">{fr(step.title)}</span>
                         {step.dates.map((line, index) => (
                           <span key={index} className="dt-step__date">
-                            <Dated text={capitalize(line)} live={live} />
+                            <Dated text={capitalize(line)}>{(date) => <Shine watch={date} live={live} />}</Dated>
                           </span>
                         ))}
                       </span>
@@ -408,13 +404,14 @@ export default function DepositTimeline({ intro, children }: Props) {
             {outcomes(timeline, values.duration).map((outcome) => (
               <article key={outcome.key} className={`dt-outcome dt-outcome--${outcome.key}`}>
                 <h4 className="dt-outcome__title">{outcome.title}</h4>
-                <div className="dt-outcome__body">
+                <div className="dt-outcome__body dt-shine-host">
+                  <Shine watch={outcome.actions.map((action) => action.text).join()} live={live} />
                   <p>{fr(outcome.intro)}</p>
                   <ol className="dt-outcome__actions">
                     {outcome.actions.map((action) => (
                       <li key={action.title ?? action.text}>
                         {action.title && <strong>{fr(`${action.title} :`)}</strong>}{" "}
-                        <Dated text={action.text} live={live} />
+                        <Dated text={action.text} />
                       </li>
                     ))}
                   </ol>
