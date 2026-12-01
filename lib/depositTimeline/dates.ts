@@ -72,3 +72,24 @@ export function fromTo(start: Date, end: Date): string {
   const [first, last] = pair(start, end);
   return `${from(first)} à ${last}`;
 }
+
+// Computed dates are wrapped in markers inside the texts, so that the page and the PDF can highlight them.
+const MARKED = /\[\[(.*?)\]\]/g;
+
+export function markDate(text: string): string {
+  return `[[${text}]]`;
+}
+
+/** Splits a marked text: the parts with an odd index are the dates. */
+export function splitDates(text: string): string[] {
+  return text.split(MARKED);
+}
+
+export function unmarkDates(text: string): string {
+  return text.replace(MARKED, "$1");
+}
+
+/** "entre mars et avril 2027" -> "Entre mars et avril 2027", when a label opens a line (marked or not). */
+export function capitalize(text: string): string {
+  return text.replace(/^(\[\[)?(.)/, (_, open = "", first: string) => `${open}${first.toUpperCase()}`);
+}

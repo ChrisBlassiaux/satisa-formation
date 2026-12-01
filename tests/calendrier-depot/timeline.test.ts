@@ -1,6 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addMonths, between, formatFullDate, fromTo, parseIsoDate, toIsoDate, until } from "../../lib/depositTimeline/dates.ts";
+import {
+  addMonths,
+  between,
+  capitalize,
+  formatFullDate,
+  fromTo,
+  markDate,
+  parseIsoDate,
+  splitDates,
+  toIsoDate,
+  unmarkDates,
+  until,
+} from "../../lib/depositTimeline/dates.ts";
 import { decodeLink, encodeLink, pdfFileName } from "../../lib/depositTimeline/link.ts";
 import { computeTimeline, type Period } from "../../lib/depositTimeline/timeline.ts";
 
@@ -72,6 +84,14 @@ test("formulation des périodes", () => {
   assert.equal(plain(fromTo(date("2027-03-15"), date("2027-09-15"))), "de mars à septembre 2027");
   assert.equal(plain(until(date("2027-02-15"))), "d'ici février 2027");
   assert.equal(plain(formatFullDate(date("2027-02-01"))), "1er février 2027");
+});
+
+test("dates repérées dans les textes : mise en évidence, retrait des repères, majuscule", () => {
+  const text = `Instructeur nommé ${markDate("entre mars et avril 2027")}`;
+  assert.deepEqual(splitDates(text), ["Instructeur nommé ", "entre mars et avril 2027", ""]);
+  assert.equal(unmarkDates(text), "Instructeur nommé entre mars et avril 2027");
+  assert.equal(capitalize(markDate("d'ici mars 2027")), "[[D'ici mars 2027]]");
+  assert.equal(capitalize("entre mars et avril"), "Entre mars et avril");
 });
 
 test("lien de partage : aller-retour, valeurs invalides ignorées", () => {

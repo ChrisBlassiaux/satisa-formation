@@ -7,18 +7,26 @@ import DepositTimelinePrint from "@/components/DepositTimelinePrint";
 import {
   DISCLAIMER,
   DURATION_HELP,
+  DURATION_LABEL,
   PHASE_ONE_NOTE,
-  capitalize,
   contactPath,
   decisionSteps,
+  depositLabel,
   keyDates,
   outcomes,
   preparationSteps,
   type TimelineLink,
 } from "@/lib/depositTimeline/content";
-import { firstDayOfNextMonth, parseIsoDate, toIsoDate } from "@/lib/depositTimeline/dates";
+import {
+  capitalize,
+  firstDayOfNextMonth,
+  formatFullDate,
+  parseIsoDate,
+  splitDates,
+  toIsoDate,
+} from "@/lib/depositTimeline/dates";
 import { PROJECT_MAX_LENGTH, decodeLink, encodeLink, pdfFileName, type FormValues } from "@/lib/depositTimeline/link";
-import { computeTimeline, type Duration, type Registry } from "@/lib/depositTimeline/timeline";
+import { computeTimeline, type Registry } from "@/lib/depositTimeline/timeline";
 import { ROUTES } from "@/lib/routes";
 import { frenchText as fr } from "@/lib/typography";
 
@@ -27,7 +35,6 @@ const REGISTRIES: { value: Registry; label: string }[] = [
   { value: "rncp", label: "RNCP" },
   { value: "rs", label: "RS" },
 ];
-const DURATIONS: Duration[] = [5, 3];
 // One event once the visitor stops changing the settings, not one per keystroke.
 const TRACKING_DELAY_MS = 2000;
 
@@ -59,6 +66,30 @@ function printAs(fileName: string) {
   window.addEventListener("afterprint", () => (document.title = title), { once: true });
   document.title = fileName;
   window.print();
+}
+
+// Flashes its date each time it changes, once the visitor has edited the form (never on the first display).
+function Fresh({ value, live }: { value: string; live: boolean }) {
+  const [state, setState] = useState({ value, revision: 0 });
+  if (state.value !== value) setState({ value, revision: live ? state.revision + 1 : 0 });
+  return (
+    <span key={state.revision} className={state.revision ? "dt-flash" : undefined}>
+      {value}
+    </span>
+  );
+}
+
+// A text whose computed dates are highlighted.
+function Dated({ text, live }: { text: string; live: boolean }) {
+  return splitDates(fr(text)).map((part, index) =>
+    index % 2 ? (
+      <mark key={index} className="dt-date">
+        <Fresh value={part} live={live} />
+      </mark>
+    ) : (
+      part
+    ),
+  );
 }
 
 function ResourceLink({ link }: { link: TimelineLink }) {
@@ -95,6 +126,7 @@ export default function DepositTimeline({ intro, children }: Props) {
   const deposit = parseIsoDate(values.deposit);
   const timeline = deposit ? computeTimeline(deposit, values.duration) : null;
   const isPast = deposit !== null && toIsoDate(deposit) < toIsoDate(today);
+  const live = Object.keys(edits).length > 0;
 
   useEffect(() => {
     if (decodeLink(window.location.hash)) cleanAddress();
@@ -185,30 +217,9 @@ export default function DepositTimeline({ intro, children }: Props) {
                   ))}
                 </div>
                 <p className="dt-field__hint">
-                  {fr("Vous hésitez encore ?")} <Link href={ROUTES.certificationRsOuRncp}>Faites le test</Link>
+                  {fr("Il ne change pas les dates. Vous hésitez ?")}{" "}
+                  <Link href={ROUTES.certificationRsOuRncp}>Faites le test</Link>
                 </p>
-              </fieldset>
-
-              <fieldset className="dt-field">
-                <legend className="dt-field__label">Durée d&apos;enregistrement visée</legend>
-                <div className="dt-segmented">
-                  {DURATIONS.map((duration) => (
-                    <label key={duration}>
-                      <input
-                        type="radio"
-                        name="duration"
-                        value={duration}
-                        checked={values.duration === duration}
-                        onChange={() => update({ duration })}
-                      />
-                      <span>{duration} ans</span>
-                    </label>
-                  ))}
-                </div>
-                <details className="dt-field__help">
-                  <summary>{fr("Pourquoi 3 ou 5 ans ?")}</summary>
-                  <p>{fr(DURATION_HELP)}</p>
-                </details>
               </fieldset>
 
               <div className="dt-field">
@@ -227,6 +238,21 @@ export default function DepositTimeline({ intro, children }: Props) {
               </div>
             </div>
 
+            <div className="dt-duration">
+              <label className="dt-duration__choice">
+                <input
+                  type="checkbox"
+                  checked={values.duration === 3}
+                  aria-describedby="dt-duration-help"
+                  onChange={(event) => update({ duration: event.target.checked ? 3 : 5 })}
+                />
+                <span>{DURATION_LABEL}</span>
+              </label>
+              <p id="dt-duration-help" className="dt-duration__help">
+                {fr(DURATION_HELP)}
+              </p>
+            </div>
+
             {isPast && (
               <p className="dt-form__past">
                 {fr(
@@ -239,22 +265,51 @@ export default function DepositTimeline({ intro, children }: Props) {
                 Activez JavaScript pour calculer vos dates. Le déroulé ci-dessous reste consultable.
               </p>
             </noscript>
+          </form>
 
-            <div className="dt-form__actions">
+          <div className="dt-result">
+            <h2 className="dt-result__title" aria-live="polite">
+              {deposit ? (
+                <>
+                  Votre calendrier pour un dépôt le{" "}
+                  <mark className="dt-date">
+                    <Fresh value={formatFullDate(deposit)} live={live} />
+                  </mark>
+                </>
+              ) : (
+                "Votre calendrier, à partir de votre date de dépôt"
+              )}
+            </h2>
+
+            <ul className="dt-keys" aria-label="Dates clés estimées" aria-live="polite">
+              {keyDates(timeline).map((item) => (
+                <li key={item.label} className="dt-keys__item">
+                  <span className="dt-keys__label">{item.label}</span>
+                  <strong className="dt-keys__value">
+                    <Fresh value={capitalize(item.value)} live={live} />
+                  </strong>
+                </li>
+              ))}
+            </ul>
+
+            <div className="dt-actions">
+              <a className="dt-actions__more" href="#deroule">
+                {fr("Voir le détail étape par étape")} <span aria-hidden="true">↓</span>
+              </a>
               <button type="button" className="btn btn--dark" onClick={downloadPdf} disabled={!timeline}>
                 Télécharger le calendrier en PDF
               </button>
               <button type="button" className="btn btn--outline" onClick={copyLink} disabled={!timeline}>
                 Copier le lien
               </button>
-              <p className="dt-form__status" role="status">
-                {copy.status === "done" && "Lien copié."}
-                {copy.status === "failed" && fr("Copie impossible : sélectionnez le lien ci-dessous.")}
-              </p>
             </div>
+            <p className="dt-actions__status" role="status">
+              {copy.status === "done" && "Lien copié."}
+              {copy.status === "failed" && fr("Copie impossible : sélectionnez le lien ci-dessous.")}
+            </p>
             {copy.status === "failed" && (
               <input
-                className="dt-form__url"
+                className="dt-actions__url"
                 type="text"
                 readOnly
                 aria-label="Lien vers ce calendrier"
@@ -262,20 +317,11 @@ export default function DepositTimeline({ intro, children }: Props) {
                 onFocus={(event) => event.target.select()}
               />
             )}
-          </form>
-
-          <ul className="dt-keys" aria-label="Dates clés estimées" aria-live="polite">
-            {keyDates(timeline).map((item) => (
-              <li key={item.label} className="dt-keys__item">
-                <span className="dt-keys__label">{item.label}</span>
-                <strong className="dt-keys__value">{capitalize(item.value)}</strong>
-              </li>
-            ))}
-          </ul>
+          </div>
         </div>
       </section>
 
-      <section>
+      <section id="deroule" className="dt-timeline">
         <div className="container">
           <div className="section-head section-head--wide">
             <p className="eyebrow">Le déroulé</p>
@@ -304,6 +350,12 @@ export default function DepositTimeline({ intro, children }: Props) {
             </ol>
           </div>
 
+          <p className="dt-boundary">
+            <span>
+              Votre dépôt : <Dated text={depositLabel(timeline)} live={live} />
+            </span>
+          </p>
+
           <div className="dt-phase">
             <div className="dt-phase__head">
               <h3 className="dt-phase__badge dt-phase__badge--decision">Phase 2 · Obtenir la décision</h3>
@@ -327,9 +379,9 @@ export default function DepositTimeline({ intro, children }: Props) {
                       <span className="dt-num dt-num--decision">{step.number}</span>
                       <span className="dt-step__text">
                         <span className="dt-step__title">{fr(step.title)}</span>
-                        {step.dates.map((line) => (
-                          <span key={line} className="dt-step__date">
-                            {capitalize(line)}
+                        {step.dates.map((line, index) => (
+                          <span key={index} className="dt-step__date">
+                            <Dated text={capitalize(line)} live={live} />
                           </span>
                         ))}
                       </span>
@@ -361,7 +413,8 @@ export default function DepositTimeline({ intro, children }: Props) {
                   <ol className="dt-outcome__actions">
                     {outcome.actions.map((action) => (
                       <li key={action.title ?? action.text}>
-                        {action.title && <strong>{fr(`${action.title} :`)}</strong>} {fr(action.text)}
+                        {action.title && <strong>{fr(`${action.title} :`)}</strong>}{" "}
+                        <Dated text={action.text} live={live} />
                       </li>
                     ))}
                   </ol>

@@ -30,7 +30,7 @@ export const EXTERNAL_LINKS = {
   register:
     "https://www.francecompetences.fr/recherche-resultats/?types=certification&search=&pageType=certification&active=1",
   emergingJobs:
-    "https://www.francecompetences.fr/app/uploads/2026/02/Liste-Metiers-en-evolution-ou-en-emergence_janvier_2026.pdf",
+    "https://www.francecompetences.fr/app/uploads/2026/11/Liste-Metiers-en-evolution-ou-en-emergence_octobre_2026.pdf",
   vademecum:
     "https://www.francecompetences.fr/fiche/la-commission-de-la-certification-professionnelle-met-a-disposition-un-vademecum-actualise/",
   trainingAccount: "https://www.moncompteformation.gouv.fr/",

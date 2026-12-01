@@ -1,21 +1,26 @@
 import { createPortal } from "react-dom";
 import {
   DISCLAIMER,
+  PHASE_ONE_SHORT,
   USEFUL_LINKS,
   WAITING,
-  capitalize,
   contactPath,
   decisionSteps,
   keyDates,
   outcomes,
 } from "@/lib/depositTimeline/content";
-import { formatFullDate } from "@/lib/depositTimeline/dates";
+import { capitalize, formatFullDate, splitDates, unmarkDates } from "@/lib/depositTimeline/dates";
 import type { FormValues } from "@/lib/depositTimeline/link";
 import type { Timeline } from "@/lib/depositTimeline/timeline";
 import { SITE_URL } from "@/lib/schema";
 import { frenchText as fr } from "@/lib/typography";
 
 type Props = { values: FormValues; timeline: Timeline; generatedOn: Date };
+
+// A text whose computed dates stand out.
+function Dated({ text }: { text: string }) {
+  return splitDates(fr(text)).map((part, index) => (index % 2 ? <strong key={index}>{part}</strong> : part));
+}
 
 // Two A4 pages, only visible when printing. Rendered directly in <body> so that the print styles can hide
 // everything else. Must only be mounted in the browser.
@@ -40,7 +45,6 @@ export default function DepositTimelinePrint({ values, timeline, generatedOn }: 
         <p className="dt-sheet__meta">
           {project && <span>{fr(`Projet : ${project}`)}</span>}
           <span>{fr(`Répertoire : ${registry}`)}</span>
-          <span>{fr(`Date de dépôt envisagée : ${formatFullDate(timeline.deposit)}`)}</span>
         </p>
 
         <ul className="dt-sheet__keys">
@@ -52,7 +56,16 @@ export default function DepositTimelinePrint({ values, timeline, generatedOn }: 
           ))}
         </ul>
 
-        <p className="dt-sheet__phase">{fr("Phase 1 terminée : préparation chez vous")}</p>
+        <div className="dt-sheet__prep">
+          <p className="dt-sheet__phase">Phase 1 · Préparer chez vous</p>
+          <p className="dt-sheet__prep-steps">{PHASE_ONE_SHORT.steps.map((step) => step.replace(/ /g, "\u00a0")).join("  ·  ")}</p>
+          <p className="dt-sheet__prep-note">{fr(PHASE_ONE_SHORT.note)}</p>
+        </div>
+
+        <p className="dt-sheet__boundary">
+          <span>{fr(`Dépôt envisagé : ${formatFullDate(timeline.deposit)}`)}</span>
+        </p>
+
         <p className="dt-sheet__phase dt-sheet__phase--decision">Phase 2 · Obtenir la décision chez France Compétences</p>
 
         <ol className="dt-sheet__steps">
@@ -60,7 +73,7 @@ export default function DepositTimelinePrint({ values, timeline, generatedOn }: 
             <li key={step.number}>
               <div className="dt-sheet__dates">
                 {step.dates.map((line) => (
-                  <strong key={line}>{capitalize(line)}</strong>
+                  <strong key={line}>{capitalize(unmarkDates(line))}</strong>
                 ))}
               </div>
               <span className="dt-sheet__num">{step.number}</span>
@@ -78,7 +91,7 @@ export default function DepositTimelinePrint({ values, timeline, generatedOn }: 
             <div key={outcome.key} className={`dt-sheet__branch dt-sheet__branch--${outcome.key}`}>
               <h2>{outcome.title}</h2>
               <p>{fr(outcome.summary)}</p>
-              <strong>{fr(outcome.keyDate)}</strong>
+              <strong>{fr(unmarkDates(outcome.keyDate))}</strong>
             </div>
           ))}
         </div>
@@ -95,7 +108,7 @@ export default function DepositTimelinePrint({ values, timeline, generatedOn }: 
               <ol>
                 {outcome.actions.map((action) => (
                   <li key={action.title ?? action.text}>
-                    {action.title && <strong>{fr(`${action.title} :`)}</strong>} {fr(action.text)}
+                    {action.title && <strong>{fr(`${action.title} :`)}</strong>} <Dated text={action.text} />
                   </li>
                 ))}
               </ol>

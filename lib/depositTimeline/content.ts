@@ -4,7 +4,7 @@
 import type { FaqItem } from "@/lib/formations";
 import { ROUTES } from "@/lib/routes";
 import { DELAYS, EXTERNAL_LINKS, LAST_UPDATE, VADEMECUM_VERSION } from "./config.ts";
-import { between, formatFullDate, formatMonthYear, until } from "./dates.ts";
+import { between, formatFullDate, formatMonthYear, markDate, until } from "./dates.ts";
 import type { Duration, Registry, Timeline } from "./timeline.ts";
 
 export const TOOL_NAME = "Calendrier de votre dépôt";
@@ -49,6 +49,17 @@ export function preparationSteps(registry: Registry): PreparationStep[] {
   ];
 }
 
+/** Compact version of phase 1 for the printed page. */
+export const PHASE_ONE_SHORT = {
+  steps: ["Étude d'opportunité", "Référentiels", "Promotion formée et évaluée", "Pièces et preuves"],
+  note: "Durée variable selon le projet et votre existant.",
+};
+
+/** Label of the boundary between the two phases. */
+export function depositLabel(timeline: Timeline | null): string {
+  return timeline ? markDate(formatFullDate(timeline.deposit)) : "jour J";
+}
+
 // ---------- Phase 2 : France Compétences, with estimated dates ----------
 export type DecisionStep = {
   number: number;
@@ -73,7 +84,7 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
     {
       number: 5,
       title: "Déposer le dossier",
-      dates: [timeline ? formatFullDate(timeline.deposit) : "Jour J"],
+      dates: [timeline ? markDate(formatFullDate(timeline.deposit)) : "Jour J"],
       details: [
         { label: "Ce qui se passe", text: "Vous déposez le dossier sur la téléprocédure de France Compétences." },
         {
@@ -86,7 +97,7 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
     {
       number: 6,
       title: "Complétude administrative",
-      dates: [timeline ? until(timeline.completenessBy) : `d'ici J + ${completeness.max} mois`],
+      dates: [timeline ? markDate(until(timeline.completenessBy)) : `d'ici J + ${completeness.max} mois`],
       details: [
         {
           label: "Ce qui se passe",
@@ -104,8 +115,8 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
       title: "Instruction",
       dates: timeline
         ? [
-            `Instructeur nommé ${between(timeline.instructor.start, timeline.instructor.end)}`,
-            `Instruction jusqu'à ${formatMonthYear(timeline.review.end)} environ`,
+            `Instructeur nommé ${markDate(between(timeline.instructor.start, timeline.instructor.end))}`,
+            `Instruction jusqu'à ${markDate(formatMonthYear(timeline.review.end))} environ`,
           ]
         : [
             `Instructeur nommé à ${offset(instructorAssigned.min, instructorAssigned.max)}`,
@@ -131,7 +142,7 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
     {
       number: 8,
       title: "Commission",
-      dates: [timeline ? between(timeline.committee.start, timeline.committee.end) : offset(committee.min, committee.max)],
+      dates: [timeline ? markDate(between(timeline.committee.start, timeline.committee.end)) : offset(committee.min, committee.max)],
       details: [
         {
           label: "Ce qui se passe",
@@ -151,7 +162,7 @@ export function decisionSteps(registry: Registry, timeline: Timeline | null): De
     {
       number: 9,
       title: "Décision du directeur général",
-      dates: [timeline ? between(timeline.decision.start, timeline.decision.end) : offset(decision.min, decision.max)],
+      dates: [timeline ? markDate(between(timeline.decision.start, timeline.decision.end)) : offset(decision.min, decision.max)],
       details: [
         {
           label: "Ce qui se passe",
@@ -199,16 +210,16 @@ export type Outcome = {
 export function outcomes(timeline: Timeline | null, duration: Duration): Outcome[] {
   const { nextCommittee, edofAnswer, renewalLeadTime } = DELAYS;
   const edof = timeline
-    ? `réponse en ${edofAnswer} mois en moyenne (${between(timeline.edofAnswer.start, timeline.edofAnswer.end)})`
+    ? `réponse en ${edofAnswer} mois en moyenne (${markDate(between(timeline.edofAnswer.start, timeline.edofAnswer.end))})`
     : `réponse en ${edofAnswer} mois en moyenne`;
   const registrationEnd = timeline
-    ? between(timeline.registrationEnd.start, timeline.registrationEnd.end)
+    ? markDate(between(timeline.registrationEnd.start, timeline.registrationEnd.end))
     : `${duration} ans après la décision`;
   const renewal = timeline
-    ? `Conseil : commencez à préparer le dossier dès ${formatMonthYear(timeline.renewalStart)}.`
+    ? `Conseil : commencez à préparer le dossier dès ${markDate(formatMonthYear(timeline.renewalStart))}.`
     : `Conseil : commencez à préparer le dossier ${renewalLeadTime} mois avant.`;
   const next = timeline
-    ? between(timeline.nextCommittee.start, timeline.nextCommittee.end)
+    ? markDate(between(timeline.nextCommittee.start, timeline.nextCommittee.end))
     : `${nextCommittee.min} à ${nextCommittee.max} mois après la décision`;
 
   return [
@@ -325,10 +336,6 @@ export const FAQ: FaqItem[] = [
   },
 ];
 
+export const DURATION_LABEL = "Prévoir un enregistrement de 3 ans";
 export const DURATION_HELP =
-  "L'enregistrement est accordé pour 5 ans maximum. Pour une première demande, si vos données ne portent que sur une seule année de promotion, la durée est limitée à 3 ans.";
-
-/** "entre mars et avril 2027" -> "Entre mars et avril 2027", when a label opens a line. */
-export function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
+  "La durée maximale est de 5 ans. Prévoyez 3 ans si vos données sur les promotions sont limitées ou fragiles (une seule année, par exemple), ou si vous visez un métier en évolution ou en émergence. Seules la fin d'enregistrement et la date du renouvellement changent.";
