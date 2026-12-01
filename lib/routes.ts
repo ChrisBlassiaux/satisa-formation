@@ -4,6 +4,7 @@ export const ROUTES = {
   certificationRncp: "/deposer-une-certification-rncp-rs/depot-rncp",
   certificationRs: "/deposer-une-certification-rncp-rs/depot-rs",
   certificationRsOuRncp: "/deposer-une-certification-rncp-rs/rs-ou-rncp",
+  certificationDelay: "/deposer-une-certification-rncp-rs/delai-enregistrement-rncp-rs",
   formations: "/concevoir-digitaliser-vos-formations",
   formationsConception: "/concevoir-digitaliser-vos-formations/conception-pedagogique",
   formationsDigitalisation: "/concevoir-digitaliser-vos-formations/digitalisation-formation",

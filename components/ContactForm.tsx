@@ -59,6 +59,7 @@ export default function ContactForm() {
           request: data.get("demande"),
           message: data.get("message"),
           website: data.get("website"),
+          origin: new URLSearchParams(window.location.search).get("origine"),
         }),
       });
 

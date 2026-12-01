@@ -331,3 +331,11 @@
     grid-column: auto;
   }
 }
+
+// Page « Boîte à outils » : quatre cartes (trois outils et la carte « idée »), donc deux par ligne plutôt qu'une
+// carte seule sur une seconde ligne.
+@include from($bp-desktop) {
+  .tb-grid--pairs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

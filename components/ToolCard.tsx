@@ -40,6 +40,17 @@ export const TOOLS: Tool[] = [
     imageAlt: "Aperçu du test RS ou RNCP : une question du test et un exemple de verdict",
     tone: "mint",
   },
+  {
+    tag: "Simulateur",
+    title: "Calendrier de votre dépôt",
+    text: "Entrez votre date de dépôt et visualisez les étapes jusqu'à la décision de France Compétences, puis la suite.",
+    short: "Combien de temps pour enregistrer votre certification ? Calculez votre calendrier.",
+    meta: "Gratuit · 1 minute",
+    href: ROUTES.certificationDelay,
+    image: "/images/simulateur/apercu-calendrier-depot-v1.webp",
+    imageAlt: "Aperçu du calendrier de dépôt : les dates estimées de l'instructeur, de la commission et de la décision",
+    tone: "mint",
+  },
 ];
 
 type ToolCardProps = {
