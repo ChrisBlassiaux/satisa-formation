@@ -5,15 +5,15 @@ import RsOuRncpBanner, { ADVENT_PROMO_ACTIVE } from "@/components/RsOuRncpBanner
 import Breadcrumb from "@/components/Breadcrumb";
 import LinkArrow from "@/components/LinkArrow";
 
-const TITLE = "RNCP ou RS : quel répertoire choisir ? - Satisa Formation";
+const TITLE = "RNCP ou RS : quel répertoire choisir en 2026 ? - Satisa Formation";
 const DESCRIPTION =
   "RNCP ou RS ? Comparez les deux répertoires, choisissez le bon, puis faites-vous accompagner jusqu'à la décision de France Compétences.";
 
 // Date de dernière mise à jour du contenu : à modifier à chaque révision de la page (données structurées).
-const LAST_UPDATED_ISO = "2026-12-01";
+const LAST_UPDATED_ISO = "2026-12-04";
 
 export const metadata: Metadata = {
-  title: "RNCP ou RS : quel répertoire choisir ?",
+  title: "RNCP ou RS : quel répertoire choisir en 2026 ?",
   description: DESCRIPTION,
   alternates: {
     canonical: "https://www.satisa-formation.fr/deposer-une-certification-rncp-rs",
@@ -47,6 +47,14 @@ const FAQ_JSON_LD = {
     },
     {
       "@type": "Question",
+      name: "C'est quoi le RS ?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Le RS, ou Répertoire Spécifique, recense les certifications qui valident une compétence professionnelle précise, souvent complémentaire à un métier déjà exercé. Enregistré par France Compétences, il ouvre l'accès au CPF, mais ne fixe pas de niveau de qualification, contrairement au RNCP.",
+      },
+    },
+    {
+      "@type": "Question",
       name: "Peut-on déposer les deux pour le même organisme ?",
       acceptedAnswer: {
         "@type": "Answer",
@@ -67,6 +75,14 @@ const FAQ_JSON_LD = {
       acceptedAnswer: {
         "@type": "Answer",
         text: "Oui, dans les deux cas. Pour une première demande, France Compétences exige au moins une promotion d'apprenants déjà formés et évalués. Une exception existe pour les métiers émergents. C'est justement l'objet du diagnostic de faisabilité que de vérifier où en est votre projet sur ce point. Découvrez les critères d'éligibilité au RNCP et au RS.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Comment savoir si une formation est RS ou RNCP ?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Cherchez la certification sur le site de France Compétences : sa fiche porte un numéro qui commence par RNCP ou par RS. Une formation qui ne débouche sur aucune fiche enregistrée ne prépare ni à l'un ni à l'autre. Pour lire une fiche pas à pas : comment lire une fiche France Compétences.",
       },
     },
     {
@@ -113,7 +129,7 @@ const BREADCRUMB_JSON_LD = {
 const WEBPAGE_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  name: "RNCP ou RS : quel répertoire choisir ?",
+  name: "RNCP ou RS : quel répertoire choisir en 2026 ?",
   url: "https://www.satisa-formation.fr/deposer-une-certification-rncp-rs",
   dateModified: LAST_UPDATED_ISO,
   author: {
@@ -452,6 +468,13 @@ export default function CertificationPage() {
             </details>
             <details className="faq-item">
               <summary className="faq-item__question">
+                C&apos;est quoi le RS ?
+                <span className="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <p className="faq-item__answer">Le RS, ou Répertoire Spécifique, recense les certifications qui valident une compétence professionnelle précise, souvent complémentaire à un métier déjà exercé. Enregistré par France Compétences, il ouvre l&apos;accès au CPF, mais ne fixe pas de niveau de qualification, contrairement au RNCP.</p>
+            </details>
+            <details className="faq-item">
+              <summary className="faq-item__question">
                 Peut-on déposer les deux pour le même organisme ?
                 <span className="faq-item__icon" aria-hidden="true"></span>
               </summary>
@@ -499,6 +522,23 @@ export default function CertificationPage() {
             </details>
             <details className="faq-item">
               <summary className="faq-item__question">
+                Comment savoir si une formation est RS ou RNCP ?
+                <span className="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <p className="faq-item__answer">
+                Cherchez la certification sur le site de France Compétences : sa fiche porte un numéro qui commence par RNCP ou par RS. Une formation qui ne débouche sur aucune fiche enregistrée ne prépare ni à l&apos;un ni à l&apos;autre.{" "}
+                Pour lire une fiche pas à pas :{" "}
+                <Link
+                  href={`${ROUTES.blog}/comment-lire-une-fiche-france-competences-rncp-ou-rs`}
+                  style={{ fontStyle: "italic", textDecoration: "underline" }}
+                >
+                  comment lire une fiche France Compétences
+                </Link>
+                .
+              </p>
+            </details>
+            <details className="faq-item">
+              <summary className="faq-item__question">
                 Quelles sont les chances d&apos;être accepté au RNCP ou au RS ?
                 <span className="faq-item__icon" aria-hidden="true"></span>
               </summary>
@@ -537,7 +577,7 @@ export default function CertificationPage() {
                 href={`${ROUTES.blog}/rncp-ou-rs-guide-complet`}
                 style={{ fontStyle: "italic", textDecoration: "underline" }}
               >
-                RNCP ou RS : comment choisir en 2026 (budget, délais, financement)
+                RNCP ou RS : CPF, budget et délais en 2026
               </Link>
             </p>
           </div>
