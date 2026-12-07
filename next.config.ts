@@ -26,6 +26,15 @@ const nextConfig: NextConfig = {
         source: "/images/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
+      // Fiches mémo PDF (liens des articles) : le navigateur les télécharge au clic au lieu de les ouvrir.
+      // Cache court : le nom d'un fichier peut être réutilisé quand une fiche est mise à jour.
+      {
+        source: "/fiches/:path*",
+        headers: [
+          { key: "Content-Disposition", value: "attachment" },
+          { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" },
+        ],
+      },
       // Photos are versioned by file name (a new photo gets a new name), so they can be cached for a year.
       {
         source: "/images/photos/:path*",
