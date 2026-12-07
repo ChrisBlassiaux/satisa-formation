@@ -8,7 +8,7 @@ import { TOOLS, ToolCardLink, ToolsMoreCard } from "@/components/ToolCard";
 import { ROUTES, LINKEDIN_URL } from "@/lib/routes";
 import { getAllPosts, CATEGORY_LABELS, formatPostDate } from "@/lib/posts";
 
-const TITLE = "Certification RNCP/RS & ingénierie pédagogique - Satisa Formation";
+const TITLE = "Dépôt RNCP/RS & ingénierie pédagogique - Satisa Formation";
 const DESCRIPTION =
   "Faites enregistrer votre certification au RNCP ou au RS, et structurez ou digitalisez vos formations. Consultant indépendant pour organismes de formation.";
 
