@@ -224,7 +224,7 @@ export default function CertificationPage() {
                   <dt>Durée</dt>
                   <dd>À partir de 10 mois</dd>
                   <dt>Accompagnement</dt>
-                  <dd data-nosnippet>De 5 000 à 10 000 € HT</dd>
+                  <dd>De 5 000 à 10 000 € HT</dd>
                   <dt>Adapté si</dt>
                   <dd>Vous formez sur un poste entier</dd>
                 </dl>
@@ -245,7 +245,7 @@ export default function CertificationPage() {
                   <dt>Durée</dt>
                   <dd>À partir de 8 mois</dd>
                   <dt>Accompagnement</dt>
-                  <dd data-nosnippet>De 4 000 à 8 000 € HT</dd>
+                  <dd>De 4 000 à 8 000 € HT</dd>
                   <dt>Adapté si</dt>
                   <dd>Vous formez sur une pratique précise</dd>
                 </dl>
@@ -279,7 +279,7 @@ export default function CertificationPage() {
             <div className="decision-row">
               <span className="decision-row__who" style={{ color: "#4a6b70" }}>Vous hésitez encore</span>
               <p>
-                le diagnostic de faisabilité (<span data-nosnippet>700 € HT</span>) tranche la question avec vous,
+                le diagnostic de faisabilité (<span>700 € HT</span>) tranche la question avec vous,
                 avant tout engagement sur une formule de dépôt.
               </p>
             </div>
@@ -442,7 +442,7 @@ export default function CertificationPage() {
                 </svg>
               </span>
               <h3>Tarifs clairs et affichés</h3>
-              <p data-nosnippet>
+              <p>
                 Diagnostic de faisabilité : 700 € HT. Dépôt RNCP : de 5 000 à 10 000 € HT. Dépôt RS : de 4 000 à
                 8 000 € HT. Chaque formule affiche son prix dès la première page de son offre, sans devis à demander
                 en amont.

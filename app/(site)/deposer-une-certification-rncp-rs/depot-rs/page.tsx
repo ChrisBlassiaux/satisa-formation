@@ -194,7 +194,7 @@ export default function CertificationRsPage() {
                   </span>
                 </span>
                 <span className="offer-row__meta">
-                  <span className="offer-row__price" data-nosnippet>700 € HT</span>
+                  <span className="offer-row__price">700 € HT</span>
                   <OfferRowChevron />
                 </span>
               </button>
@@ -215,7 +215,7 @@ export default function CertificationRsPage() {
                     <span className="offer-card__subtitle">Vous produisez, nous vous guidons</span>
                   </span>
                   <span className="offer-row__meta">
-                    <span className="offer-row__price" data-nosnippet>4 000 € HT</span>
+                    <span className="offer-row__price">4 000 € HT</span>
                     <OfferRowChevron />
                   </span>
                 </button>
@@ -250,7 +250,7 @@ export default function CertificationRsPage() {
                     <span className="offer-card__subtitle">Nous produisons, vous validez</span>
                   </span>
                   <span className="offer-row__meta">
-                    <span className="offer-row__price" data-nosnippet>8 000 € HT</span>
+                    <span className="offer-row__price">8 000 € HT</span>
                     <OfferRowChevron />
                   </span>
                 </button>
@@ -287,7 +287,7 @@ export default function CertificationRsPage() {
                   </span>
                 </span>
                 <span className="offer-row__meta">
-                  <span className="offer-row__price" data-nosnippet>500 € HT/jour</span>
+                  <span className="offer-row__price">500 € HT/jour</span>
                   <OfferRowChevron />
                 </span>
               </button>
@@ -312,7 +312,7 @@ export default function CertificationRsPage() {
                   </span>
                 </span>
                 <span className="offer-row__meta">
-                  <span className="offer-row__price" data-nosnippet>500 € HT/mois</span>
+                  <span className="offer-row__price">500 € HT/mois</span>
                   <OfferRowChevron />
                 </span>
               </button>
