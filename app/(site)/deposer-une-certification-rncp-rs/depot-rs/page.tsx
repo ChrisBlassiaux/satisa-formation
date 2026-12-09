@@ -11,12 +11,12 @@ import RsOuRncpBanner from "@/components/RsOuRncpBanner";
 import { serviceJsonLd } from "@/lib/schema";
 import Breadcrumb from "@/components/Breadcrumb";
 
-const TITLE = "Accompagnement au dépôt RS - Satisa Formation";
+const TITLE = "Dépôt RS : accompagnement et tarifs - Satisa Formation";
 const DESCRIPTION =
-  "Accompagnement au dépôt RS : je vous aide à enregistrer votre certification au Répertoire spécifique, du diagnostic au dossier. Tarifs fixes.";
+  "Dépôt de certification RS auprès de France Compétences : diagnostic dès 700 € HT, accompagnement à partir de 4 000 € HT. Tarifs fixes.";
 
 export const metadata: Metadata = {
-  title: "Accompagnement au dépôt RS",
+  title: "Dépôt RS : accompagnement et tarifs",
   description: DESCRIPTION,
   alternates: {
     canonical: "https://www.satisa-formation.fr/deposer-une-certification-rncp-rs/depot-rs",
@@ -94,6 +94,30 @@ const FAQ_JSON_LD = {
       acceptedAnswer: {
         "@type": "Answer",
         text: "Oui, les formules 2 et 3 proposent chacune une option de paiement échelonné sur plusieurs mois, détaillée dans chaque formule ci-dessus.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Comment inscrire une certification au Répertoire spécifique (RS) ?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "L'inscription au RS se demande auprès de France Compétences, qui instruit le dossier puis rend sa décision. Le dossier doit démontrer la valeur d'usage de la compétence certifiée sur le marché : référentiel, preuves issues d'une première promotion de titulaires, note d'opportunité, courriers de soutien d'entreprises ou de branches. Satisa vous accompagne de l'étude de faisabilité jusqu'à la décision.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Quelle différence entre RS et RNCP ?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Le RNCP recense des certifications qui valident un métier et fixent un niveau de qualification. Le RS recense des compétences professionnelles précises, souvent complémentaires à un métier déjà exercé, sans niveau de qualification. Les deux sont enregistrés par France Compétences et ouvrent l'accès au CPF.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Quels documents faut-il pour un dossier RS ?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Un dossier se compose de quatre documents centraux : le document à joindre, le référentiel, le règlement de certification et les preuves issues de vos promotions. Des documents d'appui et des pièces administratives s'y ajoutent.",
       },
     },
   ],
@@ -426,6 +450,40 @@ export default function CertificationRsPage() {
               </summary>
               <p className="faq-item__answer">Oui, les formules 2 et 3 proposent chacune une option de paiement échelonné sur plusieurs mois, détaillée dans chaque formule ci-dessus.</p>
             </details>
+            <details className="faq-item">
+              <summary className="faq-item__question">
+                Comment inscrire une certification au Répertoire spécifique (RS) ?
+                <span className="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <p className="faq-item__answer">L&apos;inscription au RS se demande auprès de France Compétences, qui instruit le dossier puis rend sa décision. Le dossier doit démontrer la valeur d&apos;usage de la compétence certifiée sur le marché : référentiel, preuves issues d&apos;une première promotion de titulaires, note d&apos;opportunité, courriers de soutien d&apos;entreprises ou de branches. Satisa vous accompagne de l&apos;étude de faisabilité jusqu&apos;à la décision.</p>
+            </details>
+            <details className="faq-item">
+              <summary className="faq-item__question">
+                Quelle différence entre RS et RNCP ?
+                <span className="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <p className="faq-item__answer">
+                Le RNCP recense des certifications qui valident un métier et fixent un niveau de qualification. Le RS recense des compétences professionnelles précises, souvent complémentaires à un métier déjà exercé, sans niveau de qualification. Les deux sont enregistrés par France Compétences et ouvrent l&apos;accès au CPF.{" "}
+                <Link href={ROUTES.certification} style={{ fontStyle: "italic", textDecoration: "underline" }}>
+                  Consultez notre comparatif RNCP vs RS.
+                </Link>
+              </p>
+            </details>
+            <details className="faq-item">
+              <summary className="faq-item__question">
+                Quels documents faut-il pour un dossier RS ?
+                <span className="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <p className="faq-item__answer">
+                Un dossier se compose de quatre documents centraux : le document à joindre, le référentiel, le règlement de certification et les preuves issues de vos promotions. Des documents d&apos;appui et des pièces administratives s&apos;y ajoutent.{" "}
+                <Link
+                  href={`${ROUTES.blog}/que-contient-un-dossier-de-depot-rncp-ou-rs`}
+                  style={{ fontStyle: "italic", textDecoration: "underline" }}
+                >
+                  Le détail pièce par pièce est dans notre article « Que contient un dossier de dépôt RNCP ou RS ? ».
+                </Link>
+              </p>
+            </details>
           </div>
           <div style={{ marginTop: "2rem" }}>
             <p style={{ fontWeight: 700, color: "#002730" }}>
@@ -447,6 +505,38 @@ export default function CertificationRsPage() {
               →{" "}
               <Link href={ROUTES.certificationDelay} style={{ fontStyle: "italic", textDecoration: "underline" }}>
                 Calculez le calendrier de votre dépôt
+              </Link>
+            </p>
+          </div>
+          <div style={{ marginTop: "2rem" }}>
+            <p style={{ fontWeight: 700, color: "#002730" }}>
+              Pour préparer votre dossier :
+            </p>
+            <p style={{ marginTop: "0.5rem" }}>
+              →{" "}
+              <Link
+                href={`${ROUTES.blog}/que-contient-un-dossier-de-depot-rncp-ou-rs`}
+                style={{ fontStyle: "italic", textDecoration: "underline" }}
+              >
+                Que contient un dossier de dépôt RNCP ou RS ?
+              </Link>
+            </p>
+            <p style={{ marginTop: "0.5rem" }}>
+              →{" "}
+              <Link
+                href={`${ROUTES.blog}/passer-d-une-certification-rs-a-un-rncp-est-ce-possible`}
+                style={{ fontStyle: "italic", textDecoration: "underline" }}
+              >
+                Passer d&apos;un RS à un RNCP : est-ce possible ?
+              </Link>
+            </p>
+            <p style={{ marginTop: "0.5rem" }}>
+              →{" "}
+              <Link
+                href={`${ROUTES.blog}/comment-lire-une-fiche-france-competences-rncp-ou-rs`}
+                style={{ fontStyle: "italic", textDecoration: "underline" }}
+              >
+                Comment lire une fiche France Compétences RNCP ou RS ?
               </Link>
             </p>
           </div>

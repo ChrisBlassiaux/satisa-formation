@@ -564,12 +564,19 @@ export default function CertificationPage() {
                 >
                   organisme certificateur ou centre habilité
                 </Link>
+                . Pour le devenir :{" "}
+                <Link
+                  href={`${ROUTES.blog}/comment-devenir-organisme-habilite-sur-une-certification-rncp-ou-rs`}
+                  style={{ fontStyle: "italic", textDecoration: "underline" }}
+                >
+                  devenir organisme habilité RNCP ou RS
+                </Link>
                 .</p>
             </details>
           </div>
           <div style={{ marginTop: "2rem" }}>
             <p style={{ fontWeight: 700, color: "#002730" }}>
-              Pour aller plus loin, consultez notre article de blog associé :
+              Pour aller plus loin, consultez nos articles de blog associés :
             </p>
             <p style={{ marginTop: "0.5rem" }}>
               →{" "}
@@ -578,6 +585,15 @@ export default function CertificationPage() {
                 style={{ fontStyle: "italic", textDecoration: "underline" }}
               >
                 RNCP ou RS : CPF, budget et délais en 2026
+              </Link>
+            </p>
+            <p style={{ marginTop: "0.5rem" }}>
+              →{" "}
+              <Link
+                href={`${ROUTES.blog}/que-contient-un-dossier-de-depot-rncp-ou-rs`}
+                style={{ fontStyle: "italic", textDecoration: "underline" }}
+              >
+                Que contient un dossier de dépôt RNCP ou RS ?
               </Link>
             </p>
           </div>
