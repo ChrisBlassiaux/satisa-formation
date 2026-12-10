@@ -11,12 +11,15 @@ import RsOuRncpBanner from "@/components/RsOuRncpBanner";
 import { serviceJsonLd } from "@/lib/schema";
 import Breadcrumb from "@/components/Breadcrumb";
 
-const TITLE = "Accompagnement au dépôt RNCP - Satisa Formation";
+const TITLE = "Dépôt RNCP : accompagnement et tarifs - Satisa Formation";
 const DESCRIPTION =
-  "Accompagnement au dépôt RNCP : je vous aide à enregistrer votre certification auprès de France Compétences, du diagnostic au dossier. Tarifs fixes.";
+  "Dépôt de certification RNCP auprès de France Compétences : diagnostic dès 700 € HT, accompagnement à partir de 5 000 € HT. Tarifs affichés.";
+
+// Date de dernière mise à jour du contenu : à modifier à chaque révision de la page (données structurées).
+const LAST_UPDATED_ISO = "2026-12-10";
 
 export const metadata: Metadata = {
-  title: "Accompagnement au dépôt RNCP",
+  title: "Dépôt RNCP : accompagnement et tarifs",
   description: DESCRIPTION,
   alternates: {
     canonical: "https://www.satisa-formation.fr/deposer-une-certification-rncp-rs/depot-rncp",
@@ -50,6 +53,22 @@ const FAQ_JSON_LD = {
     },
     {
       "@type": "Question",
+      name: "Quels documents faut-il pour déposer un dossier RNCP ?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Le dossier se dépose en ligne avec des pièces à joindre : un document attestant l'existence légale de l'organisme et le bulletin n° 3 du casier judiciaire de son responsable légal (de moins de 3 mois), puis les pièces du dossier : étude sur le métier ou le secteur d'activité, référentiels d'activités, de compétences et d'évaluation, procès-verbaux des sessions de délivrance liées aux promotions, projet de parchemin, et documents sur les moyens pédagogiques et les modalités d'évaluation. Selon la formule choisie, Satisa rédige ou relit ces pièces avec vous. Le détail est dans notre article « Que contient un dossier de dépôt RNCP ou RS ? ».",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Qui dépose le dossier sur Certifpro ?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "C'est l'organisme certificateur, c'est-à-dire votre organisme, qui crée son compte sur Certifpro, la plateforme de dépôt de France Compétences, et y dépose la demande. Satisa vous assiste pour le dépôt du dossier et vous accompagne jusqu'à la décision, selon la formule choisie. Pour bien distinguer les rôles, lisez « Organisme certificateur ou organisme habilité ».",
+      },
+    },
+    {
+      "@type": "Question",
       name: "Combien de temps dure un projet de certification RNCP ?",
       acceptedAnswer: {
         "@type": "Answer",
@@ -58,10 +77,18 @@ const FAQ_JSON_LD = {
     },
     {
       "@type": "Question",
+      name: "Quelle différence entre RNCP et RS ?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Le RNCP reconnaît un métier complet : il demande au moins une promotion de titulaires et des données d'insertion professionnelle, et le projet dure à partir de 10 mois. Le RS reconnaît des compétences plus ciblées, complémentaires à un métier ou transversales, et se dépose plus rapidement, à partir de 8 mois. Pour choisir, consultez notre comparatif RNCP vs RS.",
+      },
+    },
+    {
+      "@type": "Question",
       name: "Dois-je avoir déjà formé des apprenants avant de déposer ?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Oui. France Compétences attend des preuves concrètes que la formation fonctionne : des apprenants qui ont suivi le parcours, des données d'insertion professionnelle et des témoignages de l'utilité du titre. Dans la pratique, une promotion de titulaires bien documentée peut suffire. Le nombre de promotions nécessaires dépend de la qualité et de la représentativité des données collectées.",
+        text: "Oui. France Compétences attend des preuves concrètes que la formation fonctionne : des apprenants qui ont suivi le parcours, des données d'insertion professionnelle et des témoignages de l'utilité du titre. Pour une première demande, il faut au moins une promotion de titulaires, bien documentée. Découvrez tous les critères d'éligibilité au RNCP.",
       },
     },
     {
@@ -69,7 +96,7 @@ const FAQ_JSON_LD = {
       name: "Que se passe-t-il si France Compétences refuse le dossier ?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Un refus donne lieu à des observations précises de France Compétences. Quand le dossier est mal construit mais le projet viable, le suivi inclus dans les formules 2 et 3 couvre l'analyse de ces retours et l'ajustement en vue d'un nouveau dépôt. Si le refus est lié à un manque de besoin réel sur le marché, aucun accompagnement ne peut rendre le projet recevable.",
+        text: "Un refus donne lieu à des observations précises de France Compétences. En 2025, 68 % des demandes RNCP ont reçu une décision favorable, renouvellements compris (66,8 % en 2024). France Compétences peut aussi refuser un dossier sans examiner les critères en cas de fausse déclaration, de plagiat d'un référentiel existant ou de communication trompeuse. Quand le dossier est mal construit mais le projet viable, le suivi inclus dans les formules 2 et 3 couvre l'analyse de ces retours et l'ajustement en vue d'un nouveau dépôt. Si le refus est lié à un manque de besoin réel sur le marché, aucun accompagnement ne peut rendre le projet recevable.",
       },
     },
     {
@@ -113,6 +140,14 @@ const SERVICE_JSON_LD = serviceJsonLd({
   ],
 });
 
+const WEBPAGE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: "Dépôt RNCP : accompagnement et tarifs",
+  url: "https://www.satisa-formation.fr/deposer-une-certification-rncp-rs/depot-rncp",
+  dateModified: LAST_UPDATED_ISO,
+};
+
 const BREADCRUMB_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -146,6 +181,10 @@ export default function CertificationRncpPage() {
       />
       <script
         type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBPAGE_JSON_LD) }}
+      />
+      <script
+        type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(SERVICE_JSON_LD) }}
       />
 
@@ -156,12 +195,12 @@ export default function CertificationRncpPage() {
         <div className="container hero-page__layout">
           <div>
             <p className="eyebrow">Certification RNCP</p>
-            <h1>Dépôt de certification RNCP auprès de France Compétences</h1>
+            <h1>Dépôt de certification RNCP : accompagnement de A à Z auprès de France Compétences</h1>
             <p className="hero-page__subtitle">
-              Sans dépôt de certification RNCP enregistrée auprès de France Compétences, votre expertise reste non
-              reconnue officiellement et vos apprenants n&apos;ont accès ni au CPF ni à une certification
-              valorisable. Satisa pilote votre enregistrement RNCP à vos côtés, du référentiel jusqu&apos;à la
-              décision finale.
+              Satisa Formation accompagne les organismes de formation pour leur dépôt de certification RNCP auprès de
+              France Compétences. Une certification RNCP reconnaît officiellement un métier : elle rend votre
+              certification éligible au CPF et valorise votre expertise. Nous pilotons votre enregistrement à vos
+              côtés, du référentiel jusqu&apos;à la décision finale.
             </p>
           </div>
           <div className="hero-page__visual" aria-hidden="true">
@@ -181,7 +220,7 @@ export default function CertificationRncpPage() {
         <div className="container">
           <div className="section-head">
             <p className="eyebrow">Nos formules</p>
-            <h2>Choisissez la formule adaptée à votre projet RNCP</h2>
+            <h2>Nos formules et tarifs de dépôt RNCP</h2>
           </div>
 
           <OfferAccordion>
@@ -194,7 +233,7 @@ export default function CertificationRncpPage() {
                   </span>
                 </span>
                 <span className="offer-row__meta">
-                  <span className="offer-row__price" data-nosnippet>700 € HT</span>
+                  <span className="offer-row__price">700 € HT</span>
                   <OfferRowChevron />
                 </span>
               </button>
@@ -215,7 +254,7 @@ export default function CertificationRncpPage() {
                     <span className="offer-card__subtitle">Vous produisez, nous vous guidons</span>
                   </span>
                   <span className="offer-row__meta">
-                    <span className="offer-row__price" data-nosnippet>5 000 € HT</span>
+                    <span className="offer-row__price">5 000 € HT</span>
                     <OfferRowChevron />
                   </span>
                 </button>
@@ -250,7 +289,7 @@ export default function CertificationRncpPage() {
                     <span className="offer-card__subtitle">Nous produisons, vous validez</span>
                   </span>
                   <span className="offer-row__meta">
-                    <span className="offer-row__price" data-nosnippet>10 000 € HT</span>
+                    <span className="offer-row__price">10 000 € HT</span>
                     <OfferRowChevron />
                   </span>
                 </button>
@@ -287,7 +326,7 @@ export default function CertificationRncpPage() {
                   </span>
                 </span>
                 <span className="offer-row__meta">
-                  <span className="offer-row__price" data-nosnippet>500 € HT/jour</span>
+                  <span className="offer-row__price">500 € HT/jour</span>
                   <OfferRowChevron />
                 </span>
               </button>
@@ -312,7 +351,7 @@ export default function CertificationRncpPage() {
                   </span>
                 </span>
                 <span className="offer-row__meta">
-                  <span className="offer-row__price" data-nosnippet>500 € HT/mois</span>
+                  <span className="offer-row__price">500 € HT/mois</span>
                   <OfferRowChevron />
                 </span>
               </button>
@@ -366,7 +405,7 @@ export default function CertificationRncpPage() {
         <div className="container">
           <div className="section-head">
             <p className="eyebrow">Questions fréquentes</p>
-            <h2>Le dépôt RNCP en détail</h2>
+            <h2>Questions fréquentes sur le dépôt RNCP</h2>
           </div>
           <div>
             <details className="faq-item">
@@ -378,6 +417,37 @@ export default function CertificationRncpPage() {
             </details>
             <details className="faq-item">
               <summary className="faq-item__question">
+                Quels documents faut-il pour déposer un dossier RNCP ?
+                <span className="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <p className="faq-item__answer">
+                Le dossier se dépose en ligne avec des pièces à joindre : un document attestant l&apos;existence légale de l&apos;organisme et le bulletin n° 3 du casier judiciaire de son responsable légal (de moins de 3 mois), puis les pièces du dossier : étude sur le métier ou le secteur d&apos;activité, référentiels d&apos;activités, de compétences et d&apos;évaluation, procès-verbaux des sessions de délivrance liées aux promotions, projet de parchemin, et documents sur les moyens pédagogiques et les modalités d&apos;évaluation. Selon la formule choisie, Satisa rédige ou relit ces pièces avec vous. Le détail est dans notre article{" "}
+                <Link
+                  href={`${ROUTES.blog}/que-contient-un-dossier-de-depot-rncp-ou-rs`}
+                  style={{ fontStyle: "italic", textDecoration: "underline" }}
+                >
+                  Que contient un dossier de dépôt RNCP ou RS ?
+                </Link>
+              </p>
+            </details>
+            <details className="faq-item">
+              <summary className="faq-item__question">
+                Qui dépose le dossier sur Certifpro ?
+                <span className="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <p className="faq-item__answer">
+                C&apos;est l&apos;organisme certificateur, c&apos;est-à-dire votre organisme, qui crée son compte sur Certifpro, la plateforme de dépôt de France Compétences, et y dépose la demande. Satisa vous assiste pour le dépôt du dossier et vous accompagne jusqu&apos;à la décision, selon la formule choisie. Pour bien distinguer les rôles, lisez{" "}
+                <Link
+                  href={`${ROUTES.blog}/organisme-certificateur-ou-organisme-habilite-qui-peut-delivrer-une-certification-rncp-ou-rs`}
+                  style={{ fontStyle: "italic", textDecoration: "underline" }}
+                >
+                  organisme certificateur ou organisme habilité
+                </Link>
+                .
+              </p>
+            </details>
+            <details className="faq-item">
+              <summary className="faq-item__question">
                 Combien de temps dure un projet de certification RNCP ?
                 <span className="faq-item__icon" aria-hidden="true"></span>
               </summary>
@@ -385,11 +455,24 @@ export default function CertificationRncpPage() {
             </details>
             <details className="faq-item">
               <summary className="faq-item__question">
+                Quelle différence entre RNCP et RS ?
+                <span className="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <p className="faq-item__answer">
+                Le RNCP reconnaît un métier complet : il demande au moins une promotion de titulaires et des données d&apos;insertion professionnelle, et le projet dure à partir de 10 mois. Le RS reconnaît des compétences plus ciblées, complémentaires à un métier ou transversales, et se dépose plus rapidement, à partir de 8 mois. Pour choisir, consultez notre{" "}
+                <Link href={ROUTES.certification} style={{ fontStyle: "italic", textDecoration: "underline" }}>
+                  comparatif RNCP vs RS
+                </Link>
+                .
+              </p>
+            </details>
+            <details className="faq-item">
+              <summary className="faq-item__question">
                 Dois-je avoir déjà formé des apprenants avant de déposer ?
                 <span className="faq-item__icon" aria-hidden="true"></span>
               </summary>
               <p className="faq-item__answer">
-                Oui. France Compétences attend des preuves concrètes que la formation fonctionne : des apprenants qui ont suivi le parcours, des données d&apos;insertion professionnelle et des témoignages de l&apos;utilité du titre. Dans la pratique, une promotion de titulaires bien documentée peut suffire. Le nombre de promotions nécessaires dépend de la qualité et de la représentativité des données collectées.{" "}
+                Oui. France Compétences attend des preuves concrètes que la formation fonctionne : des apprenants qui ont suivi le parcours, des données d&apos;insertion professionnelle et des témoignages de l&apos;utilité du titre. Pour une première demande, il faut au moins une promotion de titulaires, bien documentée.{" "}
                 <Link
                   href={`${ROUTES.blog}/suis-je-eligible-au-rncp-criteres-d-eligibilite-et-conditions-2026`}
                   style={{ fontStyle: "italic", textDecoration: "underline" }}
@@ -403,7 +486,7 @@ export default function CertificationRncpPage() {
                 Que se passe-t-il si France Compétences refuse le dossier ?
                 <span className="faq-item__icon" aria-hidden="true"></span>
               </summary>
-              <p className="faq-item__answer">Un refus donne lieu à des observations précises de France Compétences. Quand le dossier est mal construit mais le projet viable, le suivi inclus dans les formules 2 et 3 couvre l&apos;analyse de ces retours et l&apos;ajustement en vue d&apos;un nouveau dépôt. Si le refus est lié à un manque de besoin réel sur le marché, aucun accompagnement ne peut rendre le projet recevable.</p>
+              <p className="faq-item__answer">Un refus donne lieu à des observations précises de France Compétences. En 2025, 68 % des demandes RNCP ont reçu une décision favorable, renouvellements compris (66,8 % en 2024). France Compétences peut aussi refuser un dossier sans examiner les critères en cas de fausse déclaration, de plagiat d&apos;un référentiel existant ou de communication trompeuse. Quand le dossier est mal construit mais le projet viable, le suivi inclus dans les formules 2 et 3 couvre l&apos;analyse de ces retours et l&apos;ajustement en vue d&apos;un nouveau dépôt. Si le refus est lié à un manque de besoin réel sur le marché, aucun accompagnement ne peut rendre le projet recevable.</p>
             </details>
             <details className="faq-item">
               <summary className="faq-item__question">
@@ -447,6 +530,38 @@ export default function CertificationRncpPage() {
               →{" "}
               <Link href={ROUTES.certificationDelay} style={{ fontStyle: "italic", textDecoration: "underline" }}>
                 Calculez le calendrier de votre dépôt
+              </Link>
+            </p>
+          </div>
+          <div style={{ marginTop: "2rem" }}>
+            <p style={{ fontWeight: 700, color: "#002730" }}>
+              Pour préparer votre dossier :
+            </p>
+            <p style={{ marginTop: "0.5rem" }}>
+              →{" "}
+              <Link
+                href={`${ROUTES.blog}/que-contient-un-dossier-de-depot-rncp-ou-rs`}
+                style={{ fontStyle: "italic", textDecoration: "underline" }}
+              >
+                Que contient un dossier de dépôt RNCP ou RS ?
+              </Link>
+            </p>
+            <p style={{ marginTop: "0.5rem" }}>
+              →{" "}
+              <Link
+                href={`${ROUTES.blog}/suis-je-eligible-au-rncp-criteres-d-eligibilite-et-conditions-2026`}
+                style={{ fontStyle: "italic", textDecoration: "underline" }}
+              >
+                Suis-je éligible au RNCP ? Critères et conditions
+              </Link>
+            </p>
+            <p style={{ marginTop: "0.5rem" }}>
+              →{" "}
+              <Link
+                href={`${ROUTES.blog}/comment-lire-une-fiche-france-competences-rncp-ou-rs`}
+                style={{ fontStyle: "italic", textDecoration: "underline" }}
+              >
+                Comment lire une fiche France Compétences ?
               </Link>
             </p>
           </div>
