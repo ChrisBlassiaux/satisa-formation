@@ -24,17 +24,17 @@ const ETAPES = [
   },
   {
     dates: "Du 7 au 13 décembre",
-    titre: "Vérifier et planifier",
+    titre: "Vérifier sa faisabilité et planifier",
     texte: "Mesurez si votre projet est faisable, et ce qu'il demandera en temps et en budget.",
   },
   {
     dates: "Du 14 au 20 décembre",
-    titre: "Poser les bases",
-    texte: "Découvrez les fondations à préparer : référentiel, programme et évaluation.",
+    titre: "Construire sa certification",
+    texte: "Lisez une fiche, structurez votre référentiel, nommez votre certification et identifiez qui fait quoi.",
   },
   {
     dates: "Du 21 au 24 décembre",
-    titre: "Anticiper 2027",
+    titre: "Préparer ses preuves et se lancer",
     texte: "Repérez les preuves à réunir dès maintenant, et choisissez comment avancer l'an prochain.",
   },
 ];

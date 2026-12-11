@@ -4,7 +4,7 @@ import { ROUTES } from "@/lib/routes";
 
 // Contenu des cases et règle d'ouverture, côté serveur uniquement : le navigateur ne reçoit que les cases ouvertes
 // (« server-only » fait échouer la compilation si un composant client importe ce fichier).
-// Contenu repris du tableau de la page Notion « Le calendrier » (lot 1 repris de la version du 30/11/2026). Ce tableau peut évoluer :
+// Contenu repris du tableau de la page Notion « Le calendrier » (lots 1 à 3 repris du tableau, version du 11/12/2026). Ce tableau peut évoluer :
 // le reprendre dans sa dernière version avant chaque mise en production. `href: null` = ressource pas encore validée.
 // Pour un fichier : le déposer dans content/avent/ et indiquer son nom avec `fichier`. Jamais dans public/, où il
 // serait accessible à tous avant son jour.
@@ -33,11 +33,11 @@ const CASES_AVENT: CaseSource[] = [
   { jour: 11, type: "outil", titre: "Calendrier de votre dépôt RNCP/RS", texte: "Entrez votre date de dépôt : voyez, mois par mois, ce qui se passe ensuite chez France Compétences.", cta: { label: "Ouvrir le calendrier", href: ROUTES.certificationDelay } },
   { jour: 12, type: "citation", titre: "La citation du week-end", texte: "« Le meilleur moment pour préparer un dépôt, c'est avant d'en avoir besoin. » Chris", cta: { label: "Lire l'article", href: article("suis-je-eligible-au-rncp-criteres-d-eligibilite-et-conditions-2026") } },
   { jour: 13, type: "citation", titre: "La citation du week-end", texte: "« Un dossier solide ne raconte pas une formation. Il prouve un métier. » Chris", cta: { label: "Lire l'article", href: article("certification-rncp-suis-je-eligible-au-rs-criteres-de-certification-au-repertoire-specifique") } },
-  { jour: 14, type: "video", titre: "Lire une fiche France Compétences", texte: "Une vidéo pour apprendre à lire une fiche RNCP ou RS.", cta: { label: "Voir la vidéo", href: null } },
-  { jour: 15, type: "guide", titre: "Comprendre et structurer un référentiel", texte: "Activités, compétences, blocs et évaluation : comment les organiser.", cta: { label: "Télécharger le guide", href: null } },
-  { jour: 16, type: "modele", titre: "Construire son programme", texte: "Une trame de programme à remplir, avec des verbes d'action.", cta: { label: "Télécharger le modèle", href: null } },
-  { jour: 17, type: "modele", titre: "Grille d'évaluation certificative", texte: "Une grille à compléter, avec une ligne d'exemple.", cta: { label: "Télécharger le modèle", href: null } },
-  { jour: 18, type: "infographie", titre: "Qui fait quoi dans un projet de certification ?", texte: "Porteur, experts métier, jury, partenaires : le rôle de chacun en une page.", cta: { label: "Télécharger l'infographie", href: null } },
+  { jour: 14, type: "fiche", titre: "Lire une fiche RNCP", texte: "Ce qu'une fiche publiée vous apprend sur votre propre dossier, rubrique par rubrique.", fichier: "14-lire-une-fiche-rncp.pdf", cta: { label: "Télécharger la fiche", href: null } },
+  { jour: 15, type: "fiche", titre: "Comprendre et structurer un référentiel", texte: "Activités, compétences, blocs et évaluation : comment les organiser.", fichier: "15-structurer-referentiel.pdf", cta: { label: "Télécharger la fiche", href: null } },
+  { jour: 16, type: "fiche", titre: "Certification ou formation : ce que France Compétences regarde vraiment", texte: "Ce que France Compétences enregistre, ce qu'elle vérifie, et ce qui reste hors critères.", fichier: "16-certification-ou-formation.pdf", cta: { label: "Télécharger la fiche", href: null } },
+  { jour: 17, type: "fiche", titre: "Bien nommer sa certification", texte: "Un intitulé se lit en une seconde : les règles pour bien nommer votre certification, avec un exemple corrigé pas à pas.", fichier: "17-bien-nommer.pdf", cta: { label: "Télécharger la fiche", href: null } },
+  { jour: 18, type: "fiche", titre: "Qui fait quoi dans un projet de certification ?", texte: "Huit acteurs, trois phases, un seul porteur : le rôle de chacun, de la construction au suivi après l'enregistrement.", fichier: "18-qui-fait-quoi.pdf", cta: { label: "Télécharger la fiche", href: null } },
   { jour: 19, type: "citation", titre: "La citation du week-end", texte: "« Une compétence qui ne s'évalue pas n'a pas sa place dans un référentiel. » Chris", cta: { label: "Lire l'article", href: article("evaluation-formative-sommative-certificative-quelles-differences-en-formation-professionnelle") } },
   { jour: 20, type: "citation", titre: "La citation du week-end", texte: "« En ligne ou en salle, une épreuve certificative doit prouver la même chose. » Chris", cta: { label: "Lire l'article", href: article("passer-l-examen-d-une-certification-rncp-ou-rs-en-ligne-est-ce-possible-regles-telesurveillance-cnil") } },
   { jour: 21, type: "guide", titre: "Suivre ses anciens apprenants", texte: "Un guide et un questionnaire modifiable pour suivre vos anciens apprenants.", cta: { label: "Télécharger les documents", href: null } },
