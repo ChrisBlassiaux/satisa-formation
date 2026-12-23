@@ -43,7 +43,28 @@ const CASES_AVENT: CaseSource[] = [
   { jour: 21, type: "guide", titre: "Suivre ses anciens apprenants", texte: "Un guide et un questionnaire modifiable pour suivre vos anciens apprenants.", cta: { label: "Télécharger les documents", href: null } },
   { jour: 22, type: "checklist", titre: "Choisir son accompagnement : les questions à poser", texte: "Les questions à poser avant de choisir, réunies en une page.", cta: { label: "Télécharger la checklist", href: null } },
   { jour: 23, type: "outil", titre: "Simulateur de prix e-learning et blended", texte: "Estimez le prix de la digitalisation de votre formation.", cta: { label: "Calculer mon tarif", href: ROUTES.formationsSimulateur } },
-  { jour: 24, type: "offre", titre: "Récapitulatif et offre de diagnostic", texte: "Le récapitulatif du calendrier et une offre sur le diagnostic de faisabilité, valable jusqu'au 31 janvier.", cta: { label: "Prendre rendez-vous", href: ROUTES.contact } },
+  {
+    jour: 24,
+    type: "offre",
+    titre: "Offre exclusive",
+    sousTitre: "Pour celles et ceux qui veulent faire de 2027 l'année de leur certification.",
+    texte: "24 cases pour préparer votre dépôt RNCP ou RS. Pour la dernière, on vous propose de passer à l'action avec nous.",
+    offre: {
+      remise: "−10\u00a0%",
+      formules: { avant: "sur nos formules", noms: ["Certification guidée", "Certification pilotée"], lien: ROUTES.certificationRncp },
+      condition: "réservé aux 2 premiers organismes qui nous écrivent avec le code",
+      code: "PROJET2027",
+      validite: "jusqu'au 31 janvier 2027",
+      etapesTitre: "Comment en profiter",
+      etapes: [
+        "Cliquez sur «\u00a0Nous contacter\u00a0».",
+        "Indiquez le code PROJET2027 dans votre message.",
+        "La remise est appliquée sur votre devis.",
+      ],
+      motDeLaFin: "Merci d'avoir ouvert les 24 cases avec nous. Toutes les ressources restent disponibles ici, à votre rythme.",
+    },
+    cta: { label: "Nous contacter →", href: ROUTES.contact },
+  },
 ];
 
 /**

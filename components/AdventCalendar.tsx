@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ANNEE_AVENT, NOMBRE_CASES, TYPE_LABELS, type CaseAvent, type EtatCalendrier } from "@/lib/avent";
+import { ANNEE_AVENT, NOMBRE_CASES, TYPE_LABELS, type CaseAvent, type EtatCalendrier, type OffreAvent } from "@/lib/avent";
 import { ROUTES } from "@/lib/routes";
 
 // Le calendrier : 24 cases-cadeaux. Le serveur indique le jour et n'envoie que le contenu des cases qui peuvent
@@ -55,6 +55,29 @@ const ICONES: Record<string, React.ReactNode> = {
     </svg>
   ),
 };
+
+function Offre({ offre }: { offre: OffreAvent }) {
+  const { avant, noms, lien } = offre.formules;
+  return (
+    <>
+      <div className="avent-offre">
+        <p className="avent-offre__remise">{offre.remise}</p>
+        <p>
+          {avant} <Link href={lien}>{noms[0]}</Link> et <Link href={lien}>{noms[1]}</Link>
+        </p>
+        <p className="avent-offre__condition">{offre.condition}</p>
+        <p className="avent-offre__code">{offre.code}</p>
+        <p className="avent-offre__validite">{offre.validite}</p>
+      </div>
+      <h3 className="avent-offre__titre-etapes">{offre.etapesTitre}</h3>
+      <ol className="avent-offre__etapes">
+        {offre.etapes.map((etape) => (
+          <li key={etape}>{etape}</li>
+        ))}
+      </ol>
+    </>
+  );
+}
 
 export default function AdventCalendar() {
   const [calendrier, setCalendrier] = useState(CALENDRIER_FERME);
@@ -178,7 +201,9 @@ export default function AdventCalendar() {
             <h2 id="avent-boite-titre" className="avent-boite__titre">
               {choisie.titre}
             </h2>
+            {choisie.sousTitre && <p className="avent-boite__sous-titre">{choisie.sousTitre}</p>}
             <p className="avent-boite__texte">{choisie.texte}</p>
+            {choisie.offre && <Offre offre={choisie.offre} />}
             {choisie.cta &&
               (choisie.cta.href ? (
                 choisie.cta.telechargement ? (
@@ -199,6 +224,7 @@ export default function AdventCalendar() {
                   Bientôt disponible
                 </button>
               ))}
+            {choisie.offre && <p className="avent-offre__fin">{choisie.offre.motDeLaFin}</p>}
           </div>
         )}
       </dialog>

@@ -18,11 +18,25 @@ export const TYPE_LABELS: Record<TypeCase, string> = {
   offre: "Offre",
 };
 
+/** Contenu particulier de la dernière case : l'offre mise en avant, les étapes et le mot de la fin. */
+export type OffreAvent = {
+  remise: string;
+  formules: { avant: string; noms: [string, string]; lien: string };
+  condition: string;
+  code: string;
+  validite: string;
+  etapesTitre: string;
+  etapes: string[];
+  motDeLaFin: string;
+};
+
 export type CaseAvent = {
   jour: number;
   type: TypeCase;
   titre: string;
+  sousTitre?: string;
   texte: string;
+  offre?: OffreAvent;
   /** `href: null` = ressource pas encore disponible (bouton désactivé). `telechargement` : le lien est un fichier. */
   cta: { label: string; href: string | null; telechargement?: boolean } | null;
 };

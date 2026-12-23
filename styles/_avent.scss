@@ -961,3 +961,86 @@ $avent-repere: 44px;
     opacity: 0.5;
   }
 }
+
+// ----- Dernière case : l'offre -----
+.avent-boite__sous-titre {
+  margin-bottom: $spacing-xs !important;
+  font-weight: 700;
+  color: $color-primary-dark;
+}
+
+.avent-offre {
+  margin: 0 0 $spacing-md;
+  padding: $spacing-md $spacing-sm;
+  border: 2px solid $avent-or;
+  border-radius: $radius-lg;
+  background: $avent-nuit;
+  color: $color-white;
+
+  a {
+    font-weight: 700;
+    color: $color-white;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: $avent-or;
+    }
+  }
+}
+
+// Le gris des paragraphes du site est illisible sur le fond sombre de l'encadré.
+.avent-offre p {
+  color: $color-white;
+}
+
+.avent-offre .avent-offre__remise,
+.avent-offre .avent-offre__code {
+  color: $avent-or;
+}
+
+.avent-offre__remise {
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.avent-offre__condition {
+  margin-top: $spacing-sm !important;
+  font-size: 0.9rem;
+}
+
+.avent-offre__code {
+  display: inline-block;
+  margin: $spacing-xs 0 !important;
+  padding: 0.35em 1em;
+  border: 2px dashed $avent-or;
+  border-radius: 8px;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  user-select: all;
+}
+
+.avent-offre__validite {
+  font-size: 0.85rem;
+}
+
+.avent-offre__titre-etapes {
+  margin: 0 0 $spacing-xs;
+  font-size: 1.05rem;
+}
+
+.avent-offre__etapes {
+  display: inline-block;
+  margin: 0 0 $spacing-md;
+  padding-left: 1.4rem;
+  list-style: decimal;
+  text-align: left;
+}
+
+.avent-offre__fin {
+  margin-top: $spacing-md !important;
+  font-size: 0.9rem;
+  color: $color-muted;
+}
